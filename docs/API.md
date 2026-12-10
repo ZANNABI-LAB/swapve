@@ -19,7 +19,7 @@
 |---|---|
 | App permission model · API keys · JWT · CORS policy | Caller identity is closed with Basic, but per-app permissions, token lifetimes, and browser policy are not there yet |
 | Rate limiting · audit trail | Same as above |
-| Metrics dashboard · UI | A settled scope decision — **querying over REST is the boundary** |
+| Metrics dashboard | A settled scope decision — **querying over REST is the boundary** |
 | Localization (i18n) | A settled scope decision — with no app implemented there is no real requirement |
 | Paging · list queries (`GET /api/swaps`) | There is no consumer. Endpoints are not cut for consumers that do not exist |
 
@@ -448,8 +448,8 @@ failures in this observation window. The two differing does not make either wron
 
 `GET /api/stations/{stationId}/charging-transactions/{transactionId}` returns the same object
 singly, and **404** when absent. The list answers **200 with an empty array** even for a station
-that does not exist — *"no charging is running at that station"* is a normal answer, and there is
-no station resource yet.
+that does not exist — *"no charging is running at that station"* is a normal answer; the list does not check the station
+against `GET /api/stations`.
 
 ### It is not a sub-resource of a swap
 
@@ -490,8 +490,8 @@ charging and tariffs are out of scope (a settled scope decision). Hence there is
 
 `GetVariables`/`SetVariables` (`TargetSoC` · `MaxSoc` · `BatteryCartridge.SoC` …) are reachable
 only through `DeviceModelClient` inside the CSMS and are **not exposed over HTTP**, because there
-is no consumer — an app does not touch a station's configuration variables, and there is no
-operator tool yet. When one is needed, this is where a thin controller calling that class belongs.
+is no consumer — an app does not touch a station's configuration variables, and the operations
+screen at `/` is read-only. When one is needed, this is where a thin controller calling that class belongs.
 
 ---
 

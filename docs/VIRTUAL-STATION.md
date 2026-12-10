@@ -22,7 +22,7 @@ console. This drives the station simulator — it is the test system, not the CS
 metrics live behind the CSMS REST API."* The form attaches a station
 — CSMS URL, stationId, slot count (`=EVSE`), set size, `SwapOrder`, authorization token. The
 attached station sits below it, and at the foot of the page are the F1–F6 failure scenarios with
-what each is expected to do. Localizing the runtime strings is still open.</sub>
+what each is expected to do.</sub>
 
 ---
 
@@ -145,8 +145,7 @@ would not object either. Refusing to send it would mean the CSMS can never be te
 ![After the swap completes — the slots are inverted, and so is what can be pressed](assets/console-completed.png)
 
 <sub>**The console says the same thing this section does.** Above the operation buttons it reads
-*"순서를 검사하지 않습니다. authorize 없이 insertBatteries 를 누르는 것이 곧 F5 입니다"* — *the
-order is not checked; pressing insertBatteries without authorize is exactly F5.* In the first
+*"No ordering is enforced. Pressing insertBatteries without authorize is exactly F5."* In the first
 picture the dispense slots 3–4 hold `BAT-FULL-3/4` and **`insertBatteries` is enabled even though
 `authorize` has never been pressed.** In the second the swap has completed: slots 1–2 now hold the
 discharged `BAT-USED-1/2` (SoC 12% / 13%), the dispense slots are empty, and what is greyed out has
@@ -180,7 +179,7 @@ verbatim.
 
 ![The event log — seq, direction, action, timestamp, and no outcome column](assets/console-event-log.png)
 
-<sub>The columns are **seq · direction · action · time** (`보냄` outbound, `받음` inbound). Reading
+<sub>The columns are **seq · direction · action · time** (`sent` outbound, `received` inbound). Reading
 up from the bottom: `BootNotification`, four `NotifyEvent` pairs, a `SecurityEventNotification`, then
 `TransactionEvent`. **There is no outcome column** — that absence is the subject of the end of this
 section.</sub>
@@ -224,10 +223,9 @@ refuse an operation. The moment anything does, it becomes an ordering gate and F
 
 ![The console reporting a transmission that never left](assets/console-transmit-failure.png)
 
-<sub>The red line reads *"마지막 전송이 나가지 못했습니다: 연결되지 않았다: CS001"* — *the last
-transmission did not go out: not connected: CS001.* It is the only thing on the screen that says so.
+<sub>The red line reads *"The last transmission never left: not connected: CS001"*. It is the only thing on the screen that says so.
 The event log above it recorded that `Authorize` frame exactly as it records a delivered one, and
-the badge had to be driven to `끊김` (disconnected) before the operation buttons greyed out — the
+the badge had to be driven to `disconnected` before the operation buttons greyed out — the
 badge answers whether a socket exists, not whether the last frame left. Reproduced the way
 `SimConsoleControlTest` does it: `disconnect`, then `authorize`, over the console's REST API.</sub>
 
@@ -272,7 +270,7 @@ no server-side WebSocket, so a fake CSMS cannot be stood up, and without that se
 would be testable *only* through the real CSMS — where a red test cannot tell you which side is
 wrong.
 
-It has been pointed at two third-party CSMS implementations by hand. The first is why
+It has been pointed at four third-party implementations. The first is why
 `unsupportedActions` exists ([§4](#4-observation-is-derived-from-the-event-log)): that peer answered
 `SecurityEventNotification` with a "do not know this action" error and the whole boot sequence died
 on it, so nothing after that point was ever attempted — including the swap the run was for. A tool
@@ -282,8 +280,11 @@ Once it no longer stopped there, the second peer — which negotiated `ocpp2.1` 
 sequence, `Authorize`, `TransactionEvent` and the CALLERROR replies, and a `BatterySwap` frame
 reached it and was refused for want of a schema. What each run confirmed, what it did not, and whose
 side the obstacles were on is written out in
-[CONFORMANCE.md](CONFORMANCE.md#limits-of-self-verification). Neither run is repeatable here:
-both were manual, and nothing in this repository re-runs them.
+[CONFORMANCE.md](CONFORMANCE.md#limits-of-self-verification), together with the third peer, which
+carried Block S end to end. Those three runs were manual and nothing here re-runs them. The fourth —
+a CSMS built on [monta-app/library-ocpp](https://github.com/monta-app/library-ocpp) — lives in
+[`interop/monta`](../interop/monta/README.md) and is repeated by the Interop workflow on pull requests
+that touch the simulator and weekly. It is not a gate: half of what it judges is someone else's code.
 
 **Four inbound actions are answered**, and only four: `RequestBatterySwap`, `GetVariables`,
 `SetVariables`, `GetBaseReport`. Everything else returns `NotImplemented` per Part 4 §4.3, rather

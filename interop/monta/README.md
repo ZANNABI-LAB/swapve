@@ -27,7 +27,7 @@ that touch the simulator or `ocpp-core`, and weekly.
 To drive it by hand, start the CSMS and run the simulator against `ws://localhost:9100/ocpp`:
 
 ```bash
-../../gradlew -p interop/monta run --args="--port 9100"                    # add --remote-swap 7777 for S02
+./gradlew -p interop/monta run --args="--port 9100"                       # add --remote-swap 7777 for S02
 ./gradlew :station-sim:run --args="--csms-url ws://localhost:9100/ocpp"   # add --remote-start for S02
 curl localhost:9100/observed
 ```

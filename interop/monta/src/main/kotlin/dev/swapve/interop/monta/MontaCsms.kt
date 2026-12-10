@@ -81,7 +81,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  * 판정은 "상대가 실제로 무엇을 처리했는가"로 한다 — 우리 쪽 로그가 아니다 (run.sh).
  *
  * ```
- * ../../gradlew -p interop/monta run --args="--port 9100 [--remote-swap 7777]"
+ * ./gradlew -p interop/monta run   # 저장소 루트에서 --args="--port 9100 [--remote-swap 7777]"
  * ```
  *
  * `--remote-swap <requestId>` 를 주면 스테이션이 부팅한 직후 `RequestBatterySwap`(S02)을 보낸다.
