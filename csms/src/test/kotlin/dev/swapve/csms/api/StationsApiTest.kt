@@ -9,8 +9,9 @@ import dev.swapve.ocpp.session.MessageDirection
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.resttestclient.TestRestTemplate
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate
 import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.boot.test.web.client.TestRestTemplate
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.http.HttpStatus
 import org.springframework.test.context.ContextConfiguration
@@ -34,6 +35,7 @@ import kotlin.test.assertTrue
  * 필드를 골라 담으면 그 목적이 사라진다. 그래서 저장된 문자열과 응답의 `payload` 가
  * **문자 단위로 같은지**를 본다.
  */
+@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ContextConfiguration(initializers = [ApiCredentialsInitializer::class])
 class StationsApiTest {

@@ -8,8 +8,9 @@ import dev.swapve.csms.support.FixedClockConfig
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.resttestclient.TestRestTemplate
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate
 import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.boot.test.web.client.TestRestTemplate
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.context.annotation.Import
 import org.springframework.http.HttpStatus
@@ -31,6 +32,7 @@ import kotlin.test.assertTrue
  * 응답을 DTO 로 되읽지 않고 [JsonNode] 로 **필드 이름을 직접** 본다 (`SwapApiTest` 와 같은
  * 이유 — 우리 DTO 로 되읽으면 이름이 바뀌어도 시험은 통과하고 깨지는 것은 소비자다).
  */
+@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(FixedClockConfig::class)
 @ContextConfiguration(initializers = [ApiCredentialsInitializer::class])
