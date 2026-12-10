@@ -9,6 +9,23 @@ This project follows [Semantic Versioning](https://semver.org/). While the major
 deliberate: the shape of these types has not yet been tested against a consumer other than this
 repository.
 
+## [0.4.0] — 2026-12-10
+
+No API changes. This release moves the dependencies forward and pins the Kotlin floor so that
+moving them did not move it for you.
+
+### Changed
+
+- **Dependencies of `ocpp-core`**: Jackson `2.18.2` → `2.23.0`, `json-schema-validator`
+  `1.5.6` → `1.5.9`, `kotlinx-coroutines-core` `1.10.1` → `1.10.2`. `swap-domain` still has none.
+- **Built with Kotlin 2.4, consumable from Kotlin 2.1 — unchanged from 0.3.0.** Compiling with a
+  newer Kotlin would by itself raise the compiler you need to read these artifacts, so both
+  published modules are compiled at language and API level 2.1 and declare `kotlin-stdlib`
+  `2.1.0`. Coroutines stays on the 1.10 line for the same reason: 1.11 requires stdlib 2.2.20,
+  and `ocpp-core` exposes coroutines in its API, so that requirement would reach you
+  transitively. Checked by compiling and running a Kotlin 2.1.0 project — Kotlin and Java
+  callers both — against the artifacts before release.
+
 ## [0.3.0] — 2026-09-01
 
 ### Added
@@ -199,7 +216,8 @@ resolution from Central by a consumer project — deliberately kept as a record 
 <sub>`0.0.1` and `0.1.0` link to the commit that set the version rather than to a tag: both were
 uploaded to Central without a git tag ever being created. Tagging starts at `v0.2.0`.</sub>
 
-[Unreleased]: https://github.com/ZANNABI-LAB/swapve/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/ZANNABI-LAB/swapve/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/ZANNABI-LAB/swapve/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/ZANNABI-LAB/swapve/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ZANNABI-LAB/swapve/compare/eb95179...v0.2.0
 [0.1.0]: https://github.com/ZANNABI-LAB/swapve/commit/eb95179
