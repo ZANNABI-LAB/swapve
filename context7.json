@@ -1,0 +1,16 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "SwapVe",
+  "description": "OCPP 2.1 Battery Swap (Block S) library for the JVM: OCPP-J framing, validation against the 181 official OCA JSON schemas, a session layer, and the swap state machine. Kotlin and Java.",
+  "excludeFolders": ["build", "node_modules", "csms/src/main/resources/static", "sim-console/ui"],
+  "excludeFiles": ["README.ko.md", "llms-full.txt", "AGENTS.md", "PUBLISHING.md"],
+  "rules": [
+    "There are no message DTO classes. Build payloads as Jackson 3 ObjectNode and check them with OcppPayloadValidator (validateCall, validateCallResult).",
+    "Use Jackson 3: import tools.jackson.databind, not com.fasterxml.jackson.databind. Use asString() instead of asText().",
+    "In Kotlin, iterate a JsonNode array with node.values().map { }; node.map { } calls Jackson 3's JsonNode.map on the node itself.",
+    "Kotlin uses OcppSessions (suspend functions); Java uses OcppSessionsAsync with an Executor and CompletableFuture.",
+    "session.call returns a sealed OcppResult (Accepted, Rejected, InvalidResponse, TimedOut, NotConnected) and does not throw for protocol outcomes; handle every branch.",
+    "The library does not own the socket: supply transmit and onCall, and feed inbound text to session.receive in arrival order.",
+    "Kotlin consumers need Kotlin 2.2 or newer."
+  ]
+}
