@@ -1,0 +1,49 @@
+# 의존성 갱신 PR 을 기계가 연다. 판정은 사람이 아니라 ci.yml 의 게이트가 한다 —
+# 초록이 아닌 갱신 PR 은 그대로 둔다.
+#
+# 한 달에 한 번이다. 0.x 라이브러리에 매주 오는 PR 은 읽히지 않고 쌓인다.
+
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      # ⚠️ maven-publish 0.34.0 이 Kotlin 2.1.x 를 지원하는 마지막 판이다
+      # (gradle/libs.versions.toml). 따로 올리면 둘 중 하나가 빌드를 세운다.
+      kotlin:
+        patterns:
+          - "org.jetbrains.kotlin*"
+          - "com.vanniktech.maven.publish"
+          - "org.jetbrains.dokka*"
+      spring:
+        patterns:
+          - "org.springframework*"
+          - "io.spring.dependency-management"
+      jackson:
+        patterns:
+          - "com.fasterxml.jackson*"
+      test:
+        patterns:
+          - "org.junit*"
+
+  - package-ecosystem: npm
+    directory: /sim-console/ui
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    groups:
+      ui:
+        patterns:
+          - "*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns:
+          - "*"
