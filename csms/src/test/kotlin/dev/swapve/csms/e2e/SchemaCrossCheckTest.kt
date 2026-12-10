@@ -1,7 +1,5 @@
 package dev.swapve.csms.e2e
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import dev.swapve.csms.event.JdbcOcppEventLog
 import dev.swapve.csms.support.FixedClockConfig
 import dev.swapve.ocpp.rpc.MessageType
@@ -17,6 +15,8 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.context.annotation.Import
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import kotlin.test.assertTrue
 
 /**
@@ -122,7 +122,7 @@ class SchemaCrossCheckTest {
     private fun typeOf(record: OcppEventRecord): MessageType? =
         MessageType.ofNumber(mapper.readTree(record.payload).get(0).asInt())
 
-    private fun JsonNode.action(): String = get(2).asText()
+    private fun JsonNode.action(): String = get(2).asString()
 
     private fun runScenario(order: SwapOrder, stationId: String, requestId: Int): StationSimulator {
         val simulator = SwapScenario.simulator(SwapScenario.config(port, stationId, order, requestId))

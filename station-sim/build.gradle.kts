@@ -53,8 +53,9 @@ val allowedCompileDependencies = setOf(
     "org.jetbrains.kotlin:kotlin-stdlib",
     "org.jetbrains:annotations",
     // ocpp-core 가 api 로 노출하는 것들
-    "com.fasterxml.jackson.core:jackson-databind",
-    "com.fasterxml.jackson.core:jackson-core",
+    "tools.jackson.core:jackson-databind",
+    "tools.jackson.core:jackson-core",
+    // Jackson 3 도 어노테이션은 2.x 좌표 그대로 쓴다
     "com.fasterxml.jackson.core:jackson-annotations",
     "org.jetbrains.kotlinx:kotlinx-coroutines-core",
     "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm",

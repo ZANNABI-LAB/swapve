@@ -1,7 +1,5 @@
 package dev.swapve.csms.api
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import dev.swapve.csms.conformance.ConformanceScenario
 import dev.swapve.csms.conformance.ConformanceScenario.callPayload
 import dev.swapve.csms.conformance.ConformanceScenario.stationReceived
@@ -25,6 +23,8 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.test.context.ContextConfiguration
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
@@ -89,11 +89,11 @@ class SwapApiTest {
             assertEquals(requestId, sent.path("requestId").asInt(), "응답의 requestId 와 전선의 값이 다르다")
             assertEquals(
                 ConformanceScenario.VALID_ID_TOKEN.idToken,
-                sent.path("idToken").path("idToken").asText(),
+                sent.path("idToken").path("idToken").asString(),
             )
             assertEquals(
                 ConformanceScenario.VALID_ID_TOKEN.type,
-                sent.path("idToken").path("type").asText(),
+                sent.path("idToken").path("type").asString(),
             )
         }
     }
@@ -112,22 +112,22 @@ class SwapApiTest {
             assertEquals(HttpStatus.CREATED, created.statusCode)
 
             val body = json(created)
-            assertEquals("ACCEPTED", body.path("outcome").asText())
+            assertEquals("ACCEPTED", body.path("outcome").asString())
 
-            val self = body.path("swap").path("self").asText()
+            val self = body.path("swap").path("self").asString()
             assertEquals(self, created.headers.location?.toString(), "Location 과 self 가 다르다")
-            assertEquals("$stationId:${body.path("requestId").asInt()}", body.path("swap").path("id").asText())
+            assertEquals("$stationId:${body.path("requestId").asInt()}", body.path("swap").path("id").asString())
 
             val found = json(rest.getForEntity(self, String::class.java))
-            assertEquals("AUTHORIZED", found.path("status").asText())
-            assertEquals(stationId, found.path("stationId").asText())
+            assertEquals("AUTHORIZED", found.path("status").asString())
+            assertEquals(stationId, found.path("stationId").asString())
             assertEquals(
                 ConformanceScenario.VALID_ID_TOKEN.idToken,
-                found.path("idToken").path("idToken").asText(),
+                found.path("idToken").path("idToken").asString(),
             )
             // 시각은 ISO-8601 문자열이다 — 앱이 파싱할 형식이므로 계약에 속한다
             // (`docs/API.md` 의 예시가 이 모양이다). 에폭 밀리초로 나가면 여기서 깨진다.
-            assertEquals(FixedClockConfig.FIXED_NOW_TEXT, found.path("authorizedAt").asText())
+            assertEquals(FixedClockConfig.FIXED_NOW_TEXT, found.path("authorizedAt").asString())
 
             // 아직 배터리가 오가지 않았다. 0 으로 채우지 않고 없는 값은 없다고 답한다.
             assertTrue(found.path("startedAt").isNull, "시작하지도 않은 교환에 시작 시각이 있다")
@@ -151,13 +151,13 @@ class SwapApiTest {
             assertEquals(HttpStatus.OK, response.statusCode, "거부가 오류 상태로 나갔다")
 
             val body = json(response)
-            assertEquals("REJECTED_BY_STATION", body.path("outcome").asText())
+            assertEquals("REJECTED_BY_STATION", body.path("outcome").asString())
             // ★ 이유가 호출자에게 보인다.
             assertEquals(
                 BatteryRejectionReason.NO_BATTERY_AVAILABLE.wireValue,
-                body.path("reasonCode").asText(),
+                body.path("reasonCode").asString(),
             )
-            assertEquals(BatteryRejectionReason.NO_BATTERY_AVAILABLE.name, body.path("reason").asText())
+            assertEquals(BatteryRejectionReason.NO_BATTERY_AVAILABLE.name, body.path("reason").asString())
             // 교환은 열리지 않았다 — 조회할 대상이 없다.
             assertTrue(body.path("swap").isNull, "거부된 개시가 교환을 열었다")
         }
@@ -177,8 +177,8 @@ class SwapApiTest {
 
             assertEquals(HttpStatus.FORBIDDEN, response.statusCode)
             val body = json(response)
-            assertEquals("NOT_AUTHORIZED", body.path("error").asText())
-            assertEquals("Unknown", body.path("idTokenStatus").asText())
+            assertEquals("NOT_AUTHORIZED", body.path("error").asString())
+            assertEquals("Unknown", body.path("idTokenStatus").asString())
 
             assertTrue(
                 simulator.eventLog.of(stationId)
@@ -200,8 +200,8 @@ class SwapApiTest {
         val response = startSwap("CS-API-OFFLINE", ConformanceScenario.VALID_ID_TOKEN.idToken)
 
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE, response.statusCode)
-        assertEquals("SERVICE_UNAVAILABLE", json(response).path("error").asText())
-        assertEquals("CS-API-OFFLINE", json(response).path("stationId").asText())
+        assertEquals("SERVICE_UNAVAILABLE", json(response).path("error").asString())
+        assertEquals("CS-API-OFFLINE", json(response).path("stationId").asString())
     }
 
     // ================================================================== 조회
@@ -223,7 +223,7 @@ class SwapApiTest {
             runBlocking { simulator.runRemoteSwap() }
 
             val swap = json(rest.getForEntity(selfOf(created), String::class.java))
-            assertEquals("COMPLETED", swap.path("status").asText())
+            assertEquals("COMPLETED", swap.path("status").asString())
 
             // 입고 — TC_S_103_CSMS step 11 의 값 그대로.
             assertEquals(
@@ -239,11 +239,11 @@ class SwapApiTest {
             // 슬롯도 남는다 — 입고 슬롯과 출고 슬롯은 서로 다르다.
             assertEquals(
                 ConformanceScenario.INSERT_SLOTS.sorted(),
-                swap.path("batteriesIn").map { it.path("slotId").asInt() }.sorted(),
+                swap.path("batteriesIn").values().map { it.path("slotId").asInt() }.sorted(),
             )
             assertEquals(
                 ConformanceScenario.DISPENSE_SLOTS.sorted(),
-                swap.path("batteriesOut").map { it.path("slotId").asInt() }.sorted(),
+                swap.path("batteriesOut").values().map { it.path("slotId").asInt() }.sorted(),
             )
 
             // 과금 근거의 나머지 절반 — 시작·종료 시각.
@@ -274,14 +274,14 @@ class SwapApiTest {
             }
 
             val swap = json(rest.getForEntity(selfOf(created), String::class.java))
-            assertEquals("OUT_TIMED_OUT", swap.path("status").asText())
+            assertEquals("OUT_TIMED_OUT", swap.path("status").asString())
 
             val imbalance = swap.path("ledgerImbalance")
             assertFalse(imbalance.isMissingNode || imbalance.isNull, "장부 불균형이 드러나지 않았다")
             assertEquals(2, imbalance.path("orphanCount").asInt())
             assertEquals(
                 listOf("1234", "5678"),
-                imbalance.path("orphanBatteries").map { it.path("serialNumber").asText() }.sorted(),
+                imbalance.path("orphanBatteries").values().map { it.path("serialNumber").asString() }.sorted(),
             )
             // orphan 배터리의 SoC/SoH 도 남는다 — 보상 대상이 무엇인지 알아야 한다.
             assertEquals(
@@ -298,7 +298,7 @@ class SwapApiTest {
         val response = rest.getForEntity("/api/swaps/CS-API-NOBODY:12345", String::class.java)
 
         assertEquals(HttpStatus.NOT_FOUND, response.statusCode)
-        assertEquals("NOT_FOUND", json(response).path("error").asText())
+        assertEquals("NOT_FOUND", json(response).path("error").asString())
     }
 
     /**
@@ -330,7 +330,7 @@ class SwapApiTest {
         ).forEach { body ->
             val response = post(body)
             assertEquals(HttpStatus.BAD_REQUEST, response.statusCode, "본문 '$body' 가 400 이 아니다")
-            assertEquals("INVALID_REQUEST", json(response).path("error").asText())
+            assertEquals("INVALID_REQUEST", json(response).path("error").asString())
         }
     }
 
@@ -350,13 +350,13 @@ class SwapApiTest {
 
     private fun selfOf(created: ResponseEntity<String>): String {
         assertEquals(HttpStatus.CREATED, created.statusCode, "개시가 승인되지 않았다: ${created.body}")
-        return json(created).path("swap").path("self").asText()
+        return json(created).path("swap").path("self").asString()
     }
 
     /** `serialNumber → (soC, soH)`. 순서에 기대지 않고 값 전부를 비교하기 위한 모양이다. */
     private fun batteriesOf(array: JsonNode): Map<String, Pair<Double, Double>> =
         array.associate {
-            it.path("serialNumber").asText() to (it.path("soC").asDouble() to it.path("soH").asDouble())
+            it.path("serialNumber").asString() to (it.path("soC").asDouble() to it.path("soH").asDouble())
         }
 
     /** 붙이고 부팅시킨 스테이션 하나. 시험이 끝나면 닫힌다. */

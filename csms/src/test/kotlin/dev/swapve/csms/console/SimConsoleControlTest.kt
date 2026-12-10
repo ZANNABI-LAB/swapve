@@ -1,7 +1,5 @@
 package dev.swapve.csms.console
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import dev.swapve.console.ControlledStation
 import dev.swapve.console.ControlledStations
 import dev.swapve.console.SimConsoleServer
@@ -23,6 +21,8 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.context.annotation.Import
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -106,7 +106,7 @@ class SimConsoleControlTest {
         // 붙자마자 보이는 것 — 투입 슬롯은 비어 있고 반출 슬롯에는 내줄 배터리가 있다.
         assertEquals(4, attached.path("slots").size())
         assertTrue(slot(attached, 1).path("battery").isNull, "투입 슬롯에 배터리가 있다")
-        assertEquals("BAT-FULL-3", slot(attached, 3).path("battery").path("serialNumber").asText())
+        assertEquals("BAT-FULL-3", slot(attached, 3).path("battery").path("serialNumber").asString())
 
         val (status, _) = post("/api/stations/$stationId/swap", "{}")
         assertEquals(202, status, "교환 시작이 접수되지 않았다")
@@ -121,7 +121,7 @@ class SimConsoleControlTest {
         assertEquals(ledger.batteriesIn.size, ledger.batteriesOut.size)
 
         // 슬롯이 뒤바뀐 것이 화면에도 그대로 보인다 — 헌 배터리가 들어오고 새 배터리가 나갔다.
-        assertEquals("BAT-USED-1", slot(completed, 1).path("battery").path("serialNumber").asText())
+        assertEquals("BAT-USED-1", slot(completed, 1).path("battery").path("serialNumber").asString())
         assertTrue(slot(completed, 3).path("battery").isNull, "내준 배터리가 슬롯에 남아 있다")
         assertTrue(completed.path("messageCount").asInt() > 0, "오간 메시지가 없다")
 
@@ -159,7 +159,7 @@ class SimConsoleControlTest {
         val attached = attach("CS-CONSOLE-PROTO")
 
         assertTrue(attached.path("connected").asBoolean(), "붙었다는데 연결이 없다")
-        assertEquals("ocpp2.1", attached.path("subprotocol").asText())
+        assertEquals("ocpp2.1", attached.path("subprotocol").asString())
     }
 
     /**
@@ -185,12 +185,12 @@ class SimConsoleControlTest {
             "전체 수보다 꼬리가 길다",
         )
 
-        val sequences = events.map { it.path("seq").asLong() }
+        val sequences = events.values().map { it.path("seq").asLong() }
         assertEquals(sequences.sortedDescending(), sequences, "최신이 앞이 아니다")
 
         events.forEach { event ->
-            assertTrue(event.path("messageId").asText().isNotBlank(), "messageId 가 비어 있다: $event")
-            assertContains(listOf("INBOUND", "OUTBOUND"), event.path("direction").asText())
+            assertTrue(event.path("messageId").asString().isNotBlank(), "messageId 가 비어 있다: $event")
+            assertContains(listOf("INBOUND", "OUTBOUND"), event.path("direction").asString())
             assertTrue(event.has("occurredAt"), "발생 시각이 없다: $event")
             assertTrue(!event.has("payload"), "스냅샷에 프레임 본문이 실렸다: $event")
         }
@@ -217,7 +217,7 @@ class SimConsoleControlTest {
         assertTrue(waiting.path("connected").asBoolean(), "기다린다면서 붙어 있지 않다")
         // 내줄 배터리가 없는 구성으로 다시 붙었다 — 반출 슬롯이 하나도 없다.
         assertTrue(
-            waiting.path("slots").none { it.path("role").asText() == "DISPENSE" },
+            waiting.path("slots").none { it.path("role").asString() == "DISPENSE" },
             "F1 인데 반출 슬롯이 있다",
         )
         // 상관 번호는 CSMS 가 발번한다 (S02.FR.02). 개시 전에는 모르는 것이 맞다.
@@ -231,7 +231,7 @@ class SimConsoleControlTest {
         assertEquals(BatteryRejectionReason.NO_BATTERY_AVAILABLE, rejected.rejection.reason)
 
         val snapshot = awaitProgress(stationId, "REJECTED")
-        assertContains(snapshot.path("note").asText(), BatteryRejectionReason.NO_BATTERY_AVAILABLE.wireValue)
+        assertContains(snapshot.path("note").asString(), BatteryRejectionReason.NO_BATTERY_AVAILABLE.wireValue)
         assertTrue(
             swaps.rejections().any { it.key.stationId.value == stationId },
             "거부가 CSMS 에 기록되지 않았다",
@@ -252,7 +252,7 @@ class SimConsoleControlTest {
         post("/api/stations/$stationId/swap", """{"fault":"F3"}""")
         val completed = awaitProgress(stationId, "COMPLETED")
 
-        assertContains(completed.path("note").asText(), BatteryRejectionReason.BATTERY_UNKNOWN.wireValue)
+        assertContains(completed.path("note").asString(), BatteryRejectionReason.BATTERY_UNKNOWN.wireValue)
         // 그럼에도 교환 자체는 완주했다 — 거부는 회신에 실린 사실이지 흐름의 중단이 아니다.
         assertIs<SwapTransaction.Completed>(
             swaps.find(StationId(stationId), completed.path("requestId").asInt()),
@@ -279,12 +279,12 @@ class SimConsoleControlTest {
         assertTrue(slot(attached, 1).path("battery").isNull, "투입 슬롯에 이미 배터리가 있다")
 
         val (authorizeStatus, authorized) = op(stationId, """{"op":"authorize"}""")
-        assertEquals(200, authorizeStatus, "인가가 통하지 않았다: ${authorized.path("error").asText()}")
+        assertEquals(200, authorizeStatus, "인가가 통하지 않았다: ${authorized.path("error").asString()}")
         val afterAuthorize = authorized.path("messageCount").asInt()
         assertTrue(afterAuthorize > afterBoot, "Authorize 가 오갔는데 메시지가 늘지 않았다")
 
         val (insertStatus, inserted) = op(stationId, """{"op":"insertBatteries"}""")
-        assertEquals(200, insertStatus, "투입이 통하지 않았다: ${inserted.path("error").asText()}")
+        assertEquals(200, insertStatus, "투입이 통하지 않았다: ${inserted.path("error").asString()}")
 
         // (1) 앞선 조작 위에 이어 셌다.
         assertTrue(
@@ -293,7 +293,7 @@ class SimConsoleControlTest {
         )
 
         // (2) 오간 프레임의 일련번호가 끊기지 않았다.
-        val sequences = inserted.path("events").map { it.path("seq").asLong() }
+        val sequences = inserted.path("events").values().map { it.path("seq").asLong() }
         assertEquals(sequences.sortedDescending(), sequences, "최신이 앞이 아니다")
         assertEquals(
             (sequences.first() downTo sequences.last()).toList(),
@@ -302,11 +302,11 @@ class SimConsoleControlTest {
         )
 
         // (3) 투입한 배터리가 그 슬롯에 남아 있다. 다시 지었다면 빈 슬롯으로 돌아간다.
-        assertEquals("BAT-USED-1", slot(inserted, 1).path("battery").path("serialNumber").asText())
-        assertEquals("BAT-USED-2", slot(inserted, 2).path("battery").path("serialNumber").asText())
+        assertEquals("BAT-USED-1", slot(inserted, 1).path("battery").path("serialNumber").asString())
+        assertEquals("BAT-USED-2", slot(inserted, 2).path("battery").path("serialNumber").asString())
 
         // 각본이 도는 중이 아니므로 진행 상태는 붙었을 때 그대로다 — 조작은 각본이 아니다.
-        assertEquals("ATTACHED", inserted.path("progress").asText())
+        assertEquals("ATTACHED", inserted.path("progress").asString())
     }
 
     /**
@@ -324,8 +324,8 @@ class SimConsoleControlTest {
 
         val (status, inserted) = op(stationId, """{"op":"insertBatteries"}""")
 
-        assertEquals(200, status, "콘솔이 순서를 막았다: ${inserted.path("error").asText()}")
-        assertEquals("BAT-USED-1", slot(inserted, 1).path("battery").path("serialNumber").asText())
+        assertEquals(200, status, "콘솔이 순서를 막았다: ${inserted.path("error").asString()}")
+        assertEquals("BAT-USED-1", slot(inserted, 1).path("battery").path("serialNumber").asString())
     }
 
     /**
@@ -346,7 +346,7 @@ class SimConsoleControlTest {
         val (status, body) = op(stationId, """{"op":"authorize"}""")
 
         assertEquals(409, status, "각본 중인데 조작이 통했다")
-        assertContains(body.path("error").asText(), "AWAITING_REMOTE_START")
+        assertContains(body.path("error").asString(), "AWAITING_REMOTE_START")
     }
 
     /**
@@ -367,7 +367,7 @@ class SimConsoleControlTest {
         val (status, body) = op(stationId, """{"op":"advanceCharging","slotId":1,"byPercent":5}""")
 
         assertEquals(422, status, "빈 슬롯 충전이 거절되지 않았다")
-        assertContains(body.path("error").asText(), "an empty slot does not charge")
+        assertContains(body.path("error").asString(), "an empty slot does not charge")
     }
 
     /** 인자가 빠진 조작은 아직 스테이션에 닿지도 않았다 — 400 이지 422 가 아니다. */
@@ -379,7 +379,7 @@ class SimConsoleControlTest {
         val (status, body) = op(stationId, """{"op":"advanceCharging","slotId":1}""")
 
         assertEquals(400, status)
-        assertContains(body.path("error").asText(), "byPercent")
+        assertContains(body.path("error").asString(), "byPercent")
     }
 
     @Test
@@ -389,13 +389,13 @@ class SimConsoleControlTest {
 
         val (unknown, unknownBody) = op(stationId, """{"op":"selfDestruct"}""")
         assertEquals(400, unknown)
-        assertContains(unknownBody.path("error").asText(), "selfDestruct")
+        assertContains(unknownBody.path("error").asString(), "selfDestruct")
         // 무엇을 부를 수 있는지가 응답에 실린다 — 문서를 찾아가지 않아도 다음 수가 보인다.
-        assertContains(unknownBody.path("error").asText(), "insertBatteries")
+        assertContains(unknownBody.path("error").asString(), "insertBatteries")
 
         val (missing, missingBody) = op("CS-NOT-THERE", """{"op":"authorize"}""")
         assertEquals(404, missing)
-        assertContains(missingBody.path("error").asText(), "CS-NOT-THERE")
+        assertContains(missingBody.path("error").asString(), "CS-NOT-THERE")
     }
 
     /**
@@ -420,8 +420,8 @@ class SimConsoleControlTest {
         val (status, body) = op(stationId, """{"op":"close"}""")
 
         assertEquals(400, status, "수명 관리 호출이 조작으로 열려 있다")
-        assertContains(body.path("error").asText(), "close")
-        assertContains(body.path("error").asText(), "disconnect", message = "고를 수 있는 조작이 안내되지 않는다")
+        assertContains(body.path("error").asString(), "close")
+        assertContains(body.path("error").asString(), "disconnect", message = "고를 수 있는 조작이 안내되지 않는다")
     }
 
     /**
@@ -450,12 +450,12 @@ class SimConsoleControlTest {
 
         // 소켓만 없앤다. 세션도 슬롯도 그대로라 다음 조작은 정상으로 시작해 전송에서만 죽는다.
         val (disconnectStatus, disconnected) = op(stationId, """{"op":"disconnect"}""")
-        assertEquals(200, disconnectStatus, "끊기지 않았다: ${disconnected.path("error").asText()}")
+        assertEquals(200, disconnectStatus, "끊기지 않았다: ${disconnected.path("error").asString()}")
         assertEquals(false, disconnected.path("connected").asBoolean())
 
         val (authorizeStatus, failure) = op(stationId, """{"op":"authorize"}""")
         assertEquals(422, authorizeStatus, "전송이 죽었는데 조작이 통했다")
-        assertContains(failure.path("error").asText(), "no connection to send")
+        assertContains(failure.path("error").asString(), "no connection to send")
 
         val gone = station(stationId)
 
@@ -465,20 +465,20 @@ class SimConsoleControlTest {
             "나가지 못한 프레임이 기록되지도 않았다 — emitRaw 의 순서가 바뀌었다",
         )
         val recorded = gone.path("events").first()
-        assertEquals("OUTBOUND", recorded.path("direction").asText())
-        assertEquals("Authorize", recorded.path("action").asText())
+        assertEquals("OUTBOUND", recorded.path("direction").asString())
+        assertEquals("Authorize", recorded.path("action").asString())
 
         // (2) 그 기록은 **배달된 프레임과 모양이 같다.** 실린 칸이 넷뿐이라 결과를 담을 자리가 없다.
         assertEquals(
             listOf("action", "direction", "messageId", "occurredAt", "seq"),
-            recorded.fieldNames().asSequence().sorted().toList(),
+            recorded.propertyNames().asSequence().sorted().toList(),
             "이벤트에 전송 결과를 담을 칸이 생겼다",
         )
 
         // (3) ★ 그래서 스냅샷이 따로 말한다. 각본의 자리(note·error·progress)는 그대로 침묵한다 —
         //     조작은 각본이 아니고, 전송 실패를 각본의 실패로 적으면 둘이 뒤섞인다.
-        assertContains(gone.path("lastTransmitFailure").asText(), "not connected")
-        assertContains(gone.path("lastTransmitFailure").asText(), stationId)
+        assertContains(gone.path("lastTransmitFailure").asString(), "not connected")
+        assertContains(gone.path("lastTransmitFailure").asString(), stationId)
 
         // (3-1) ★ 옆 칸은 **다른 사실**을 답한다. 나가지 못한 프레임은 답을 기다린 적이
         //       없으므로 `lastCallTimeout` 은 비어 있어야 한다 — 둘이 함께 차면 그 순간
@@ -489,13 +489,13 @@ class SimConsoleControlTest {
         )
         assertTrue(gone.path("note").isNull, "각본이 아닌데 note 가 있다: ${gone.path("note")}")
         assertTrue(gone.path("error").isNull, "각본이 아닌데 error 가 있다: ${gone.path("error")}")
-        assertEquals("ATTACHED", gone.path("progress").asText(), "조작은 각본의 진행을 건드리지 않는다")
+        assertEquals("ATTACHED", gone.path("progress").asString(), "조작은 각본의 진행을 건드리지 않는다")
 
         // (4) 다시 붙이면 connected 는 참으로 돌아온다. 소켓을 여는 것은 프레임을 보내는 것이
         //     아니므로 마지막 전송은 그대로 실패한 그것이다 — 붙어 있는데 전송은 실패해 있는
         //     그 창이 여기서 실제로 관측된다.
         val (connectStatus, reconnected) = op(stationId, """{"op":"connect"}""")
-        assertEquals(200, connectStatus, "다시 붙지 못했다: ${reconnected.path("error").asText()}")
+        assertEquals(200, connectStatus, "다시 붙지 못했다: ${reconnected.path("error").asString()}")
 
         val afterReconnect = station(stationId)
         assertTrue(afterReconnect.path("connected").asBoolean(), "다시 붙었는데 연결이 없다")
@@ -505,7 +505,7 @@ class SimConsoleControlTest {
             "다시 붙는 것만으로 프레임이 오갔다",
         )
         assertContains(
-            afterReconnect.path("lastTransmitFailure").asText(),
+            afterReconnect.path("lastTransmitFailure").asString(),
             "not connected",
             message = "connected 가 참이 되자 전송 실패가 지워졌다 — 소켓과 전송을 같은 것으로 본다",
         )
@@ -527,7 +527,7 @@ class SimConsoleControlTest {
         op(stationId, """{"op":"disconnect"}""")
         op(stationId, """{"op":"authorize"}""")
         assertTrue(
-            station(stationId).path("lastTransmitFailure").isTextual,
+            station(stationId).path("lastTransmitFailure").isString,
             "전송이 죽었는데 스냅샷이 말하지 않는다",
         )
 
@@ -535,7 +535,7 @@ class SimConsoleControlTest {
 
         // 실패가 실린 채로 건 조작이다. 200 이 아니면 이 값이 게이트가 된 것이다.
         val (status, authorized) = op(stationId, """{"op":"authorize"}""")
-        assertEquals(200, status, "전송 실패가 조작을 막았다: ${authorized.path("error").asText()}")
+        assertEquals(200, status, "전송 실패가 조작을 막았다: ${authorized.path("error").asString()}")
         assertTrue(
             authorized.path("lastTransmitFailure").isNull,
             "나간 뒤에도 실패가 남아 있다: ${authorized.path("lastTransmitFailure")}",
@@ -554,7 +554,7 @@ class SimConsoleControlTest {
     fun `없는 스테이션을 조종하려 하면 404 로 답한다`() {
         val (swapStatus, swapBody) = post("/api/stations/CS-NOT-THERE/swap", "{}")
         assertEquals(404, swapStatus)
-        assertContains(swapBody.path("error").asText(), "CS-NOT-THERE")
+        assertContains(swapBody.path("error").asString(), "CS-NOT-THERE")
 
         val detach = http.send(
             HttpRequest.newBuilder(uri("/api/stations/CS-NOT-THERE")).DELETE().build(),
@@ -570,7 +570,7 @@ class SimConsoleControlTest {
 
         val (status, body) = post("/api/stations", attachBody(stationId))
         assertEquals(409, status)
-        assertContains(body.path("error").asText(), stationId)
+        assertContains(body.path("error").asString(), stationId)
 
         // 앞서 붙은 것은 그대로 살아 있다 — 실패한 두 번째 요청이 첫 번째를 밀어내지 않는다.
         assertEquals(1, state().path("stations").size())
@@ -607,7 +607,7 @@ class SimConsoleControlTest {
 
     private fun attach(stationId: String): JsonNode {
         val (status, body) = post("/api/stations", attachBody(stationId))
-        assertEquals(201, status, "붙이지 못했다: ${body.path("error").asText()}")
+        assertEquals(201, status, "붙이지 못했다: ${body.path("error").asString()}")
         return body
     }
 
@@ -622,12 +622,12 @@ class SimConsoleControlTest {
      */
     private fun awaitProgress(stationId: String, expected: String): JsonNode {
         repeat(POLL_ATTEMPTS) {
-            val station = state().path("stations").firstOrNull { it.path("stationId").asText() == stationId }
+            val station = state().path("stations").firstOrNull { it.path("stationId").asString() == stationId }
             if (station != null) {
-                val progress = station.path("progress").asText()
+                val progress = station.path("progress").asString()
                 if (progress == expected) return station
                 if (progress == "FAILED") {
-                    throw AssertionError("시나리오가 실패했다: ${station.path("error").asText()}")
+                    throw AssertionError("시나리오가 실패했다: ${station.path("error").asString()}")
                 }
             }
             Thread.sleep(POLL_INTERVAL_MILLIS)
@@ -641,7 +641,7 @@ class SimConsoleControlTest {
 
     /** 스테이션 한 대의 지금 모습. 각본이 없는 조작 시험은 폴링할 것이 없어 한 번만 읽는다. */
     private fun station(stationId: String): JsonNode = assertNotNull(
-        state().path("stations").firstOrNull { it.path("stationId").asText() == stationId },
+        state().path("stations").firstOrNull { it.path("stationId").asString() == stationId },
         "$stationId 이 목록에 없다",
     )
 

@@ -1,8 +1,5 @@
 package dev.swapve.csms.ocpp
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
 import dev.swapve.csms.auth.AuthorizationRegistry
 import dev.swapve.csms.auth.AuthorizationStatus
 import dev.swapve.csms.event.JdbcOcppEventLog
@@ -20,6 +17,9 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.context.annotation.Import
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import java.time.Duration
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -61,8 +61,8 @@ class OcppEndpointTest {
         connect("CS-BOOT").use { client ->
             val payload = callResult(client, "b1", "BootNotification", BOOT_PAYLOAD)
 
-            assertEquals("Accepted", payload["status"].asText())
-            assertEquals(FixedClockConfig.FIXED_NOW_TEXT, payload["currentTime"].asText())
+            assertEquals("Accepted", payload["status"].asString())
+            assertEquals(FixedClockConfig.FIXED_NOW_TEXT, payload["currentTime"].asString())
             assertEquals(300, payload["interval"].asInt())
             assertSchemaValid("BootNotification", payload)
         }
@@ -111,7 +111,7 @@ class OcppEndpointTest {
         connect("CS-HEARTBEAT").use { client ->
             val payload = callResult(client, "h1", "Heartbeat", "{}")
 
-            assertEquals(FixedClockConfig.FIXED_NOW_TEXT, payload["currentTime"].asText())
+            assertEquals(FixedClockConfig.FIXED_NOW_TEXT, payload["currentTime"].asString())
             assertSchemaValid("Heartbeat", payload)
         }
     }
@@ -123,7 +123,7 @@ class OcppEndpointTest {
         connect("CS-AUTH-OK").use { client ->
             val payload = callResult(client, "a1", "Authorize", authorizePayload("RFID-0001", "ISO14443"))
 
-            assertEquals("Accepted", payload["idTokenInfo"]["status"].asText())
+            assertEquals("Accepted", payload["idTokenInfo"]["status"].asString())
             assertSchemaValid("Authorize", payload)
         }
     }
@@ -152,7 +152,7 @@ class OcppEndpointTest {
 
             // Invalid 가 아니라 Unknown 이다 — 로밍이 붙으면 외부 조회로 뒤집힐 수 있는 판정이다
             //.
-            assertEquals("Unknown", payload["idTokenInfo"]["status"].asText())
+            assertEquals("Unknown", payload["idTokenInfo"]["status"].asString())
             assertSchemaValid("Authorize", payload)
         }
 
@@ -174,7 +174,7 @@ class OcppEndpointTest {
             // (idToken, type) 값 객체다. 문자열 하나로 다루면 여기서 Accepted 가 나온다.
             val payload = callResult(client, "a1", "Authorize", authorizePayload("RFID-0001", "Central"))
 
-            assertEquals("Unknown", payload["idTokenInfo"]["status"].asText())
+            assertEquals("Unknown", payload["idTokenInfo"]["status"].asString())
         }
     }
 
@@ -191,7 +191,7 @@ class OcppEndpointTest {
             // 연결이 살아 있어야 한다 — 프레임 하나가 깨졌다고 세션을 끊으면 재접속 폭풍이 난다.
             assertTrue(client.isOpen)
             val payload = callResult(client, "h1", "Heartbeat", "{}")
-            assertEquals(FixedClockConfig.FIXED_NOW_TEXT, payload["currentTime"].asText())
+            assertEquals(FixedClockConfig.FIXED_NOW_TEXT, payload["currentTime"].asString())
         }
     }
 
@@ -202,8 +202,8 @@ class OcppEndpointTest {
 
             val frame = mapper.readTree(client.receive())
             assertEquals(4, frame[0].asInt())
-            assertEquals("u1", frame[1].asText())
-            assertEquals("NotImplemented", frame[2].asText())
+            assertEquals("u1", frame[1].asString())
+            assertEquals("NotImplemented", frame[2].asString())
         }
     }
 
@@ -215,7 +215,7 @@ class OcppEndpointTest {
 
             val frame = mapper.readTree(client.receive())
             assertEquals(4, frame[0].asInt())
-            assertEquals("NotImplemented", frame[2].asText())
+            assertEquals("NotImplemented", frame[2].asString())
         }
     }
 
@@ -227,7 +227,7 @@ class OcppEndpointTest {
 
             val frame = mapper.readTree(client.receive())
             assertEquals(4, frame[0].asInt())
-            assertEquals("OccurrenceConstraintViolation", frame[2].asText())
+            assertEquals("OccurrenceConstraintViolation", frame[2].asString())
         }
     }
 
@@ -254,7 +254,7 @@ class OcppEndpointTest {
 
             // 새 세션이 정상 동작한다는 것도 함께 확인한다.
             val heartbeat = callResult(client, "h-after", "Heartbeat", "{}")
-            assertEquals(FixedClockConfig.FIXED_NOW_TEXT, heartbeat["currentTime"].asText())
+            assertEquals(FixedClockConfig.FIXED_NOW_TEXT, heartbeat["currentTime"].asString())
 
             replayed
         }
@@ -294,7 +294,7 @@ class OcppEndpointTest {
         val frame = mapper.readTree(client.receive(RESPONSE_TIMEOUT))
 
         assertEquals(3, frame[0].asInt(), "CALLRESULT(3) 가 아니다: $frame")
-        assertEquals(messageId, frame[1].asText())
+        assertEquals(messageId, frame[1].asString())
         return frame[2]
     }
 

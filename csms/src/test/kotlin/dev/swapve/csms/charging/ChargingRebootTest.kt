@@ -115,14 +115,14 @@ class ChargingRebootTest {
 
         val boots = run.records.stationSent()
             .filter { it.action == BatterySwapWire.BOOT_NOTIFICATION }
-            .map { it.callPayload().path("reason").asText() }
+            .map { it.callPayload().path("reason").asString() }
 
         // 전원 인가와 재시작은 다른 사건이고, 표준이 그 둘을 구분할 값을 준다.
         assertEquals(listOf(BatterySwapWire.BOOT_REASON_POWER_UP, BatterySwapWire.BOOT_REASON_LOCAL_RESET), boots)
 
         val securityEvents = run.records.stationSent()
             .filter { it.action == BatterySwapWire.SECURITY_EVENT_NOTIFICATION }
-            .map { it.callPayload().path("type").asText() }
+            .map { it.callPayload().path("type").asString() }
         assertEquals(
             listOf(BatterySwapWire.SECURITY_EVENT_STARTUP, BatterySwapWire.SECURITY_EVENT_RESET_OR_REBOOT),
             securityEvents,
@@ -155,13 +155,13 @@ class ChargingRebootTest {
             .stationSent()
             .filter { it.action == BatterySwapWire.TRANSACTION_EVENT }
             .map { it.callPayload() }
-            .filter { it.path("eventType").asText() == BatterySwapWire.TX_STARTED }
+            .filter { it.path("eventType").asString() == BatterySwapWire.TX_STARTED }
 
         fun startedSlots(afterReboot: Boolean): List<SlotId> =
             started(afterReboot).map { SlotId(it.path("evse").path("id").asInt()) }
 
         fun transactionIds(afterReboot: Boolean): List<String> =
-            started(afterReboot).map { it.path("transactionInfo").path("transactionId").asText() }
+            started(afterReboot).map { it.path("transactionInfo").path("transactionId").asString() }
     }
 
     /**

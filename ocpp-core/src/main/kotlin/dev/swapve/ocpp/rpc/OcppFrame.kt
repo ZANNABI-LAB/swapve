@@ -1,6 +1,6 @@
 package dev.swapve.ocpp.rpc
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 
 /**
  * An OCPP-J RPC frame (Part 4 §4.2).

@@ -1,12 +1,13 @@
 package dev.swapve.csms.config
 
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.databind.JsonSerializer
-import com.fasterxml.jackson.databind.SerializerProvider
 import dev.swapve.ocpp.json.OcppDateTime
-import org.springframework.boot.jackson2.autoconfigure.Jackson2ObjectMapperBuilderCustomizer
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import tools.jackson.core.JsonGenerator
+import tools.jackson.databind.SerializationContext
+import tools.jackson.databind.ValueSerializer
+import tools.jackson.databind.module.SimpleModule
 import java.time.Instant
 
 /**
@@ -23,13 +24,13 @@ import java.time.Instant
 class ApiJsonConfig {
 
     @Bean
-    fun ocppInstantFormat(): Jackson2ObjectMapperBuilderCustomizer =
-        Jackson2ObjectMapperBuilderCustomizer { builder ->
-            builder.serializerByType(Instant::class.java, OcppInstantSerializer)
+    fun ocppInstantFormat(): JsonMapperBuilderCustomizer =
+        JsonMapperBuilderCustomizer { builder ->
+            builder.addModule(SimpleModule("ocpp-instant").addSerializer(Instant::class.java, OcppInstantSerializer))
         }
 
-    private object OcppInstantSerializer : JsonSerializer<Instant>() {
-        override fun serialize(value: Instant, gen: JsonGenerator, serializers: SerializerProvider) {
+    private object OcppInstantSerializer : ValueSerializer<Instant>() {
+        override fun serialize(value: Instant, gen: JsonGenerator, ctxt: SerializationContext) {
             gen.writeString(OcppDateTime.format(value))
         }
     }

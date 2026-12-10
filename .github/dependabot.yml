@@ -19,10 +19,6 @@ updates:
       # 올리기로 정할 때 이 줄과 build.gradle.kts 를 함께 고친다.
       - dependency-name: "org.jetbrains.kotlin*"
         versions: [">= 2.6.0"]
-      # ⚠️ 3.x 는 Jackson 3(`tools.jackson`)으로 넘어간 판이다. `ocpp-core` 의 공개 API 는 Jackson 2
-      # `JsonNode` 라, 올리면 소비자 클래스패스에 Jackson 이 두 벌 실린다. Jackson 3 전환과 함께 정한다.
-      - dependency-name: "com.networknt:json-schema-validator"
-        versions: [">= 3.0.0"]
     groups:
       # ⚠️ maven-publish 와 Dokka 는 지원하는 Kotlin 판이 정해져 있다
       # (gradle/libs.versions.toml). 따로 올리면 둘 중 하나가 빌드를 세운다.
@@ -40,6 +36,7 @@ updates:
       jackson:
         update-types: [minor, patch]
         patterns:
+          - "tools.jackson*"
           - "com.fasterxml.jackson*"
       test:
         update-types: [minor, patch]

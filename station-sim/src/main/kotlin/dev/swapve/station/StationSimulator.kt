@@ -1,8 +1,5 @@
 package dev.swapve.station
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
-import com.fasterxml.jackson.databind.node.ObjectNode
 import dev.swapve.ocpp.rpc.MessageIds
 import dev.swapve.ocpp.rpc.RpcErrorCode
 import dev.swapve.ocpp.schema.OcppPayloadValidator
@@ -29,6 +26,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.node.ObjectNode
 import java.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -284,7 +284,7 @@ class StationSimulator(
             BatterySwapWire.BOOT_NOTIFICATION,
             SimPayloads.bootNotification(config, bootReason),
         )
-        val status = response.path("status").asText()
+        val status = response.path("status").asString()
         check(status == BatterySwapWire.REGISTRATION_ACCEPTED) {
             "the boot was rejected: status=$status"
         }
@@ -331,7 +331,7 @@ class StationSimulator(
             BatterySwapWire.AUTHORIZE,
             SimPayloads.authorize(config.idToken.idToken, config.idToken.type),
         )
-        val status = response.path("idTokenInfo").path("status").asText()
+        val status = response.path("idTokenInfo").path("status").asString()
         check(status == BatterySwapWire.AUTHORIZATION_ACCEPTED) {
             "the authorization was rejected: status=$status"
         }
@@ -1041,7 +1041,7 @@ class StationSimulator(
      * 만들 자리가 없다.
      */
     private fun getVariables(payload: ObjectNode): InboundResponse {
-        val readings = payload.path("getVariableData").map { item ->
+        val readings = payload.path("getVariableData").values().map { item ->
             val ref = VariableRef.read(item)
                 // 스키마가 component.name / variable.name 을 필수로 두므로 여기 올 수 없다.
                 // 그래도 터뜨리지 않고 "모르는 컴포넌트"로 답한다 — 응답 배열의 길이는 맞아야 한다.
@@ -1066,14 +1066,14 @@ class StationSimulator(
      * 정했고, 디바이스 모델의 소유자가 스테이션이기 때문이다.
      */
     private fun setVariables(payload: ObjectNode): InboundResponse {
-        val results = payload.path("setVariableData").map { item ->
+        val results = payload.path("setVariableData").values().map { item ->
             val ref = VariableRef.read(item)
                 ?: return@map VariableWrite(
                     UNREADABLE_REF,
                     VariableStatus.UNKNOWN_COMPONENT,
                     reasonCode = SimDeviceModel.REASON_UNKNOWN_COMPONENT,
                 )
-            deviceModel.write(ref, item.path("attributeValue").asText())
+            deviceModel.write(ref, item.path("attributeValue").asString())
         }
         return InboundResponse.Respond(SimPayloads.setVariablesResponse(results))
     }
@@ -1095,7 +1095,7 @@ class StationSimulator(
      * 아니라 두 개를 잘못 답하는 것이라, 지원하지 않는다고 말한다.
      */
     private fun getBaseReport(payload: ObjectNode): InboundResponse {
-        val reportBase = payload.path("reportBase").asText()
+        val reportBase = payload.path("reportBase").asString()
         if (!reportBase.equals(BatterySwapWire.REPORT_BASE_FULL_INVENTORY, ignoreCase = true)) {
             return InboundResponse.Respond(
                 SimPayloads.getBaseReportResponse(

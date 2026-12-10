@@ -1,7 +1,5 @@
 package dev.swapve.csms.api
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import dev.swapve.csms.auth.AuthorizationRegistry
 import dev.swapve.csms.auth.AuthorizationStatus
 import dev.swapve.csms.config.CsmsProperties
@@ -13,6 +11,8 @@ import dev.swapve.ocpp.session.OcppEventRecord
 import dev.swapve.ocpp.swap.BatterySwapWire
 import dev.swapve.swap.SwapTransaction
 import org.springframework.stereotype.Component
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import java.time.Clock
 import java.time.Duration
 
@@ -183,11 +183,11 @@ class SwapMetricsService(
 
             val payload = callResultPayload(record) ?: return@forEach
             val customData = payload.path("customData")
-            if (customData.path("vendorId").asText() != BatterySwapWire.VENDOR_ID_BATTERY_SWAP_RESPONSE) return@forEach
-            if (customData.path("status").asText() != BatterySwapWire.GENERIC_REJECTED) return@forEach
+            if (customData.path("vendorId").asString() != BatterySwapWire.VENDOR_ID_BATTERY_SWAP_RESPONSE) return@forEach
+            if (customData.path("status").asString() != BatterySwapWire.GENERIC_REJECTED) return@forEach
 
             val reasonCode = customData.path("statusInfo").path("reasonCode")
-                .takeIf { it.isTextual }?.asText() ?: UNSPECIFIED_REASON
+                .takeIf { it.isString }?.asString() ?: UNSPECIFIED_REASON
             counts.merge(reasonCode, 1, Int::plus)
         }
 

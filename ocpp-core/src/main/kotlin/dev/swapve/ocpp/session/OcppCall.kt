@@ -1,8 +1,8 @@
 package dev.swapve.ocpp.session
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
-import com.fasterxml.jackson.databind.node.ObjectNode
 import dev.swapve.ocpp.rpc.RpcErrorCode
+import tools.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.node.ObjectNode
 
 /**
  * One request to send, or one that arrived — `(action, payload)`.

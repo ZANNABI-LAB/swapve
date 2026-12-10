@@ -39,7 +39,7 @@
 > `OcppSessionsAsync` 를 통해서입니다(`Executor` 를 받고 `CompletableFuture` 를 돌려줍니다).
 > 짐작이 아니라 실측입니다: [LAYERS §4](docs/LAYERS.md).
 >
-> **생성된 메시지 DTO 가 없습니다.** 페이로드는 Jackson 의 `JsonNode` / `ObjectNode` 이고,
+> **생성된 메시지 DTO 가 없습니다.** 페이로드는 Jackson 3 의 `JsonNode` / `ObjectNode` 이고,
 > 맞고 틀림은 옮겨 적은 클래스가 아니라 **공식 스키마**가 판정합니다. 실수가 아니라 라이선스의
 > 결과입니다 — OCA 스키마는 CC BY-ND 4.0 이라 코드로 옮기면 파생물이 됩니다. 표준과 어긋날 수
 > 없는 검증기를 얻는 대신, 필드를 손으로 읽고 쌓는 값을 치릅니다.
@@ -53,7 +53,9 @@ dependencies {
 }
 ```
 
-<sub>판 사이의 변경은 [CHANGELOG.md](CHANGELOG.md) 에 있습니다. 주 버전이 `0` 인 동안에는
+<sub>**요구 사항: Jackson 3(`tools.jackson`), Kotlin 에서 쓸 때는 Kotlin 2.2 이상.** Jackson 2
+(`com.fasterxml.jackson`)와 Kotlin 2.1 을 쓰는 마지막 줄은 `0.4.x` 입니다.
+판 사이의 변경은 [CHANGELOG.md](CHANGELOG.md) 에 있습니다. 주 버전이 `0` 인 동안에는
 부 버전 사이에도 공개 API 가 바뀔 수 있습니다 — 이 저장소 밖의 소비자가 그 모양을 아직
 시험해 보지 않았기 때문입니다. **`ocpp-core` 는 처음 쓸 때 SLF4J 경고 세 줄을 냅니다** —
 스키마 검증기가 `slf4j-api` 를 전이로 끌고 오는데 구현체가 없어서입니다. 여기서 SLF4J 를
@@ -309,7 +311,7 @@ battery swap **via a smartphone app, e.g. by scanning a QR code**"*. 즉
 이 라이브러리로 코드를 쓰는 AI 도구의 입구는 **[llms.txt](llms.txt)** 입니다 — 문서 목차와,
 코드 생성기가 여기서 자주 틀리는 몇 가지를 짧게 모았습니다. 가장 중요한 셋은 이렇습니다.
 
-- **메시지 DTO 클래스가 없습니다.** 페이로드는 Jackson `JsonNode` 이고, 공식 스키마 대조는
+- **메시지 DTO 클래스가 없습니다.** 페이로드는 Jackson 3 `JsonNode` 이고, 공식 스키마 대조는
   `OcppPayloadValidator` 가 합니다. `RequestBatterySwapRequest` 같은 클래스를 지어내면 추측입니다
 - **Kotlin 은 `OcppSessions`, Java 는 `OcppSessionsAsync`** — 한쪽은 `suspend`, 다른 쪽은
   `CompletableFuture` 입니다

@@ -1,7 +1,5 @@
 package dev.swapve.csms.e2e
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import dev.swapve.csms.support.FixedClockConfig
 import dev.swapve.ocpp.session.MessageDirection
 import dev.swapve.ocpp.session.OcppEventRecord
@@ -14,6 +12,8 @@ import org.junit.jupiter.params.provider.EnumSource
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.context.annotation.Import
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -79,7 +79,7 @@ class ProtocolContractTest {
 
         // 5. 충전소가 `SecurityEventNotificationRequest` — type 은 StartupOfTheDevice 또는 ResetOrReboot
         val security = assertNotNull(sent.firstOrNull { it.action == "SecurityEventNotification" })
-        val type = security.payloadOf().path("type").asText()
+        val type = security.payloadOf().path("type").asString()
         assertTrue(type in setOf("StartupOfTheDevice", "ResetOrReboot"), "type=$type")
 
         // deprecated 된 StatusNotification 은 쓰지 않는다.
@@ -122,24 +122,24 @@ class ProtocolContractTest {
 
         val started = sent.filter { it.action == "TransactionEvent" }
             .map { it.payloadOf() }
-            .filter { it.path("eventType").asText() == "Started" }
+            .filter { it.path("eventType").asString() == "Started" }
         assertTrue(started.isNotEmpty(), "Started 사건이 없다")
 
         started.forEach { event ->
             // Tool validation: 케이블이 꽂혀 시작한 사건이므로 triggerReason 은 CablePluggedIn
-            assertEquals("CablePluggedIn", event.path("triggerReason").asText())
+            assertEquals("CablePluggedIn", event.path("triggerReason").asString())
             // Tool validation: evse 와 evse.connectorId 가 **둘 다** 있어야 한다
             assertTrue(event.path("evse").isObject, "evse 가 없다")
             assertTrue(event.path("evse").path("connectorId").isInt, "evse.connectorId 가 없다")
             // idToken.type 은 Central 또는 NoAuthorization
             val idToken = event.path("idToken")
-            val type = idToken.path("type").asText()
+            val type = idToken.path("type").asString()
             when (type) {
                 "Central" ->
-                    assertEquals(SwapScenario.CHARGING_TOKEN, idToken.path("idToken").asText())
+                    assertEquals(SwapScenario.CHARGING_TOKEN, idToken.path("idToken").asString())
                 // NoAuthorization 이면 **빈 문자열**이다
                 "NoAuthorization" ->
-                    assertEquals("", idToken.path("idToken").asText())
+                    assertEquals("", idToken.path("idToken").asString())
 
                 else -> error("idToken.type 은 Central 또는 NoAuthorization 이어야 한다: $type")
             }
@@ -152,13 +152,13 @@ class ProtocolContractTest {
 
         val updated = sent.filter { it.action == "TransactionEvent" }
             .map { it.payloadOf() }
-            .filter { it.path("eventType").asText() == "Updated" }
+            .filter { it.path("eventType").asString() == "Updated" }
 
         assertEquals(SwapScenario.INSERT_SLOTS.size, updated.size, "투입된 배터리마다 한 건")
         updated.forEach { event ->
             // 충전이 시작됐다는 보고이므로 triggerReason=ChargingStateChanged, chargingState=Charging
-            assertEquals("ChargingStateChanged", event.path("triggerReason").asText())
-            assertEquals("Charging", event.path("transactionInfo").path("chargingState").asText())
+            assertEquals("ChargingStateChanged", event.path("triggerReason").asString())
+            assertEquals("Charging", event.path("transactionInfo").path("chargingState").asString())
         }
     }
 
@@ -173,15 +173,15 @@ class ProtocolContractTest {
         val swaps = sent.filter { it.action == "BatterySwap" }.map { it.payloadOf() }
         assertEquals(2, swaps.size, "입고 1건 + 출고 1건")
 
-        val batteryIn = assertNotNull(swaps.firstOrNull { it.path("eventType").asText() == "BatteryIn" })
+        val batteryIn = assertNotNull(swaps.firstOrNull { it.path("eventType").asString() == "BatteryIn" })
         assertEquals(requestId, batteryIn.path("requestId").asInt())
-        assertEquals(SwapScenario.AUTHORIZED_TOKEN.idToken, batteryIn.path("idToken").path("idToken").asText())
+        assertEquals(SwapScenario.AUTHORIZED_TOKEN.idToken, batteryIn.path("idToken").path("idToken").asString())
 
         val entries = batteryIn.path("batteryData")
         assertEquals(SwapScenario.INCOMING.size, entries.size(), "투입된 배터리마다 한 항목")
         entries.forEach { entry ->
             assertTrue(entry.path("evseId").isInt, "evseId 가 없다")
-            assertTrue(entry.path("serialNumber").isTextual, "serialNumber 가 없다")
+            assertTrue(entry.path("serialNumber").isString, "serialNumber 가 없다")
             assertTrue(entry.path("soC").isNumber, "soC 가 없다")
             assertTrue(entry.path("soH").isNumber, "soH 가 없다")
         }
@@ -203,7 +203,7 @@ class ProtocolContractTest {
             SwapOrder.IN_OUT -> listOf("BatteryIn", "BatteryOut")
             SwapOrder.OUT_IN -> listOf("BatteryOut", "BatteryIn")
         }
-        assertEquals(expectedOrder, swaps.map { it.path("eventType").asText() })
+        assertEquals(expectedOrder, swaps.map { it.path("eventType").asString() })
     }
 
     // ------------------------------------------------------------------ 공통
@@ -220,10 +220,10 @@ class ProtocolContractTest {
         val event = path("eventData").first()
         return SlotStatusReport(
             slotId = event.path("component").path("evse").path("id").asInt(),
-            trigger = event.path("trigger").asText(),
-            actualValue = event.path("actualValue").asText(),
-            componentName = event.path("component").path("name").asText(),
-            variableName = event.path("variable").path("name").asText(),
+            trigger = event.path("trigger").asString(),
+            actualValue = event.path("actualValue").asString(),
+            componentName = event.path("component").path("name").asString(),
+            variableName = event.path("variable").path("name").asString(),
         )
     }
 

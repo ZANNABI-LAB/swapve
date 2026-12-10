@@ -1,7 +1,5 @@
 package dev.swapve.ocpp.example
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
 import dev.swapve.ocpp.schema.OcppPayloadValidator
 import dev.swapve.ocpp.session.InMemoryOcppEventLog
 import dev.swapve.ocpp.session.InboundCallLedger
@@ -13,6 +11,8 @@ import dev.swapve.ocpp.session.TransmitOutcome
 import dev.swapve.ocpp.session.StationSerializer
 import dev.swapve.ocpp.swap.BatterySwapWire
 import kotlinx.coroutines.test.runTest
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import java.time.Clock
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -110,7 +110,7 @@ class MinimalSetupExample {
         )
 
         val accepted = assertIs<OcppResult.Accepted>(started, "스테이션이 받아들이지 않았다: $started")
-        assertEquals(BatterySwapWire.GENERIC_ACCEPTED, accepted.payload.path("status").asText())
+        assertEquals(BatterySwapWire.GENERIC_ACCEPTED, accepted.payload.path("status").asString())
 
         // ── ② 스테이션 → CSMS. 헌 배터리가 들어왔다 (S03) ────────────────────────
         val reported = station.call(

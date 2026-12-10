@@ -1,7 +1,5 @@
 package dev.swapve.examples
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
 import dev.swapve.ocpp.rpc.RpcErrorCode
 import dev.swapve.ocpp.session.InMemoryOcppEventLog
 import dev.swapve.ocpp.session.InboundResponse
@@ -12,6 +10,8 @@ import dev.swapve.ocpp.session.TransmitOutcome
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import java.time.Clock
 import java.time.Instant
 
@@ -65,7 +65,7 @@ fun main() = runBlocking {
         OcppCall("BootNotification", json("""{"reason":"PowerUp","chargingStation":{"model":"M1","vendorName":"ACME"}}""")),
     )
     check(boot is OcppResult.Accepted) { "expected Accepted, got $boot" }
-    println("BootNotification -> ${boot.payload.get("status").asText()}")
+    println("BootNotification -> ${boot.payload.get("status").asString()}")
 
     // 2. An invalid CALL — `chargingStation` is required. The CSMS session rejects it against the
     // official schema before your handler runs, and the station gets a CALLERROR back.

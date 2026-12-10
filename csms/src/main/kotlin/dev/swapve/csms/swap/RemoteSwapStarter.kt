@@ -1,8 +1,5 @@
 package dev.swapve.csms.swap
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
-import com.fasterxml.jackson.databind.node.ObjectNode
 import dev.swapve.csms.auth.AuthorizationRegistry
 import dev.swapve.csms.auth.AuthorizationStatus
 import dev.swapve.csms.station.StationRegistry
@@ -22,6 +19,9 @@ import dev.swapve.swap.SwapRequestId
 import dev.swapve.swap.SwapTransaction
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.node.ObjectNode
 import java.time.Clock
 
 /**
@@ -147,12 +147,12 @@ class RemoteSwapStarter(
     private fun interpret(key: SwapKey, idToken: IdToken, response: JsonNode): RemoteSwapStart {
         val statusInfo = response.path("statusInfo")
 
-        if (response.path("status").asText() != BatterySwapWire.GENERIC_ACCEPTED) {
+        if (response.path("status").asString() != BatterySwapWire.GENERIC_ACCEPTED) {
             val rejection = SwapRejection(
                 key = key,
                 idToken = idToken,
-                reasonCode = statusInfo.path("reasonCode").takeIf { it.isTextual }?.asText(),
-                additionalInfo = statusInfo.path("additionalInfo").takeIf { it.isTextual }?.asText(),
+                reasonCode = statusInfo.path("reasonCode").takeIf { it.isString }?.asString(),
+                additionalInfo = statusInfo.path("additionalInfo").takeIf { it.isString }?.asString(),
                 at = clock.instant(),
             )
             coordinator.onRemoteStartRejected(rejection)

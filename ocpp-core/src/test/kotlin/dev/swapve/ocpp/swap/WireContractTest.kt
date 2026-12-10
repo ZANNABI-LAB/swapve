@@ -1,8 +1,8 @@
 package dev.swapve.ocpp.swap
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import dev.swapve.ocpp.schema.OcppSchemas
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -31,7 +31,7 @@ class WireContractTest {
         val node = mapper.readTree(OcppSchemas.read(schema))
         val values = node.path("definitions").path(definition).path("enum")
         assertTrue(values.isArray, "$schema 에 $definition 의 enum 정의가 없다")
-        return values.map(JsonNode::asText).toSet()
+        return values.values().map(JsonNode::asString).toSet()
     }
 
     private fun assertInEnum(value: String, schema: String, definition: String) {
@@ -251,7 +251,7 @@ class WireContractTest {
     /** 어느 공식 스키마의 enum 에든 들어 있는 값인가. */
     private fun isInAnyEnum(value: String): Boolean = OcppSchemas.names.any { name ->
         mapper.readTree(OcppSchemas.read(name)).path("definitions").any { definition ->
-            definition.path("enum").any { it.asText() == value }
+            definition.path("enum").any { it.asString() == value }
         }
     }
 
@@ -266,7 +266,7 @@ class WireContractTest {
         fun assertStillFreeString(schema: String, vararg path: String) {
             var node = mapper.readTree(OcppSchemas.read(schema))
             path.forEach { node = node.path(it) }
-            assertEquals("string", node.path("type").asText(), "${path.joinToString(".")} 의 타입이 바뀌었다")
+            assertEquals("string", node.path("type").asString(), "${path.joinToString(".")} 의 타입이 바뀌었다")
             assertTrue(node.path("enum").isMissingNode, "${path.joinToString(".")} 가 이제 enum 이다 — 우리 상수를 대조해야 한다")
         }
 

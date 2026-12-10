@@ -15,12 +15,6 @@ spring:
       # `StationsApiTest` 가 Windows 에서만 빨갛던 이유다.
       # Boot 4 에서 `server.servlet.encoding` 이 여기로 옮겨졌다 — 옛 이름은 오류 없이 무시된다.
       force-response: true
-  http:
-    converters:
-      # ⚠️ Jackson 2 로 둔다 — `ocpp-core` 의 공개 API 가 Jackson 2(`JsonNode`)이고 REST 가 그
-      # 원문을 그대로 내보낸다. Boot 4 의 기본(Jackson 3)으로 두면 Jackson 2 노드를 빈(bean)으로
-      # 직렬화한다. 이 값은 Boot 4 에서 폐기 예고됐다(gradle/libs.versions.toml 의 jackson2 주석).
-      preferred-json-mapper: jackson2
   datasource:
     # OUT_TIMED_OUT 장부만 여기 산다 (PLAN §5.3 불변식, §6 기술선택).
     # **파일 기반이어야 한다** — 인메모리면 장부 불균형이 재시작마다 사라지고, 그건

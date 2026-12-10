@@ -1,9 +1,9 @@
 package dev.swapve.ocpp.rpc
 
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 
 /**
  * The outcome of a decode.
@@ -88,7 +88,7 @@ class OcppFrameCodec(private val mapper: ObjectMapper = ObjectMapper()) {
     fun decode(text: String): DecodeOutcome {
         val root = try {
             mapper.readTree(text)
-        } catch (e: JsonProcessingException) {
+        } catch (e: JacksonException) {
             return unreadable("message is not valid JSON")
         }
 
@@ -97,7 +97,7 @@ class OcppFrameCodec(private val mapper: ObjectMapper = ObjectMapper()) {
         val typeNode = root.get(0)
         if (!typeNode.isInt) return unreadable("message type number is missing or not an integer")
 
-        val messageId = root.get(1).takeIf { it.isTextual }?.textValue()
+        val messageId = root.get(1).takeIf { it.isString }?.stringValue()
             ?: return unreadable("messageId is missing or not a string")
         if (messageId.isEmpty() || messageId.length > MAX_MESSAGE_ID_LENGTH) {
             return unreadable("messageId must be 1..$MAX_MESSAGE_ID_LENGTH characters")
@@ -138,7 +138,7 @@ class OcppFrameCodec(private val mapper: ObjectMapper = ObjectMapper()) {
         build: (String, String, ObjectNode) -> OcppFrame,
     ): DecodeOutcome {
         if (root.size() != 4) return protocolError(messageId, "CALL/SEND must have 4 elements")
-        val action = root.get(2).takeIf { it.isTextual }?.textValue()?.takeIf { it.isNotBlank() }
+        val action = root.get(2).takeIf { it.isString }?.stringValue()?.takeIf { it.isNotBlank() }
             ?: return protocolError(messageId, "action is missing or not a non-empty string")
         val payload = objectOrNull(root.get(3))
             ?: return protocolError(messageId, "payload must be a JSON object")
@@ -151,9 +151,9 @@ class OcppFrameCodec(private val mapper: ObjectMapper = ObjectMapper()) {
         build: (String, String, String, ObjectNode) -> OcppFrame,
     ): DecodeOutcome {
         if (root.size() != 5) return protocolError(messageId, "CALLERROR must have 5 elements")
-        val code = root.get(2).takeIf { it.isTextual }?.textValue()
+        val code = root.get(2).takeIf { it.isString }?.stringValue()
             ?: return protocolError(messageId, "errorCode is missing or not a string")
-        val description = root.get(3).takeIf { it.isTextual }?.textValue()
+        val description = root.get(3).takeIf { it.isString }?.stringValue()
             ?: return protocolError(messageId, "errorDescription is missing or not a string")
         val details = objectOrNull(root.get(4))
             ?: return protocolError(messageId, "errorDetails must be a JSON object")

@@ -1,7 +1,5 @@
 package dev.swapve.csms.devicemodel
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
-import com.fasterxml.jackson.databind.node.ObjectNode
 import dev.swapve.ocpp.schema.OcppPayloadValidator
 import dev.swapve.ocpp.schema.PayloadValidation
 import dev.swapve.ocpp.session.OcppCall
@@ -14,6 +12,8 @@ import dev.swapve.ocpp.swap.VariableWrite
 import dev.swapve.swap.StationId
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
+import tools.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.node.ObjectNode
 
 /** 설정하려는 값 하나. `SetVariableDataType` 의 `attributeValue` 는 언제나 문자열이다. */
 data class VariableAssignment(val ref: VariableRef, val value: String)
@@ -217,9 +217,9 @@ class DeviceModelClient(
         val statusInfo = result.payload.path("statusInfo")
         val answered = DeviceModelReportRequest.Answered(
             requestId = requestId,
-            status = result.payload.path("status").asText(),
-            reasonCode = statusInfo.path("reasonCode").takeIf { it.isTextual }?.asText(),
-            additionalInfo = statusInfo.path("additionalInfo").takeIf { it.isTextual }?.asText(),
+            status = result.payload.path("status").asString(),
+            reasonCode = statusInfo.path("reasonCode").takeIf { it.isString }?.asString(),
+            additionalInfo = statusInfo.path("additionalInfo").takeIf { it.isString }?.asString(),
         )
         if (!answered.isAccepted) {
             // 거부도 스테이션의 답이다. 삼키지 않고 남긴다 — 조각이 영영 오지 않는 이유가 된다.

@@ -1,7 +1,5 @@
 package dev.swapve.csms.audit
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import dev.swapve.ocpp.rpc.MessageType
 import dev.swapve.ocpp.session.MessageDirection
 import dev.swapve.ocpp.session.OcppEventRecord
@@ -9,6 +7,8 @@ import dev.swapve.ocpp.swap.AvailabilityState
 import dev.swapve.ocpp.swap.BatterySwapWire
 import dev.swapve.swap.IdToken
 import dev.swapve.swap.SlotState
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import java.time.Instant
 
 /**
@@ -164,7 +164,7 @@ object EventLogReplay {
             when {
                 record.direction == MessageDirection.OUTBOUND && record.action == BatterySwapWire.REQUEST_BATTERY_SWAP -> {
                     val response = responseOf(records, record)
-                    val accepted = response?.let { resultPayload(it).path("status").asText() } ==
+                    val accepted = response?.let { resultPayload(it).path("status").asString() } ==
                         BatterySwapWire.GENERIC_ACCEPTED
                     if (accepted) {
                         remoteGrants[payload.path("requestId").asInt()] = RemoteGrant(
@@ -179,7 +179,7 @@ object EventLogReplay {
                 record.action == BatterySwapWire.AUTHORIZE -> {
                     // 인가가 **났는지**는 우리가 낸 응답이 정한다. 요청만으로는 알 수 없다.
                     val accepted = responseOf(records, record)
-                        ?.let { resultPayload(it).path("idTokenInfo").path("status").asText() } ==
+                        ?.let { resultPayload(it).path("idTokenInfo").path("status").asString() } ==
                         BatterySwapWire.AUTHORIZATION_ACCEPTED
                     if (accepted) grants += tokenKey(payload.path("idToken"))
                 }
@@ -212,7 +212,7 @@ object EventLogReplay {
                         timedOutAt = null,
                     )
 
-                    swaps[requestId] = when (payload.path("eventType").asText()) {
+                    swaps[requestId] = when (payload.path("eventType").asString()) {
                         BatterySwapWire.BATTERY_IN ->
                             if (base.batteriesIn.isEmpty()) {
                                 base.copy(batteriesIn = batteries, lastSeq = record.seq, inAt = record.occurredAt)
@@ -263,12 +263,12 @@ object EventLogReplay {
 
             callPayload(record).path("eventData").forEach { event ->
                 val component = event.path("component")
-                if (component.path("name").asText() != BatterySwapWire.COMPONENT_CONNECTOR) return@forEach
-                if (event.path("variable").path("name").asText() != BatterySwapWire.VARIABLE_AVAILABILITY_STATE) {
+                if (component.path("name").asString() != BatterySwapWire.COMPONENT_CONNECTOR) return@forEach
+                if (event.path("variable").path("name").asString() != BatterySwapWire.VARIABLE_AVAILABILITY_STATE) {
                     return@forEach
                 }
                 val evseId = component.path("evse").path("id").takeIf { it.isInt }?.asInt() ?: return@forEach
-                val holdsBattery = AvailabilityState.holdsBattery(event.path("actualValue").asText())
+                val holdsBattery = AvailabilityState.holdsBattery(event.path("actualValue").asString())
                     ?: return@forEach
                 states[evseId] = if (holdsBattery) SlotState.HOLDS_BATTERY else SlotState.EMPTY
                 observedAt[evseId] = timestampOf(event, record.occurredAt)
@@ -287,16 +287,16 @@ object EventLogReplay {
             if (record.action != BatterySwapWire.TRANSACTION_EVENT || typeOf(record) != MessageType.CALL) return@forEach
 
             val payload = callPayload(record)
-            val transactionId = payload.path("transactionInfo").path("transactionId").asText().ifBlank { return@forEach }
-            val eventType = payload.path("eventType").asText()
+            val transactionId = payload.path("transactionInfo").path("transactionId").asString().ifBlank { return@forEach }
+            val eventType = payload.path("eventType").asString()
             val slotId = payload.path("evse").path("id").takeIf { it.isInt }?.asInt()
             val event = ReplayChargingEvent(
                 eventType = eventType,
-                triggerReason = payload.path("triggerReason").asText(),
+                triggerReason = payload.path("triggerReason").asString(),
                 seqNo = payload.path("seqNo").asInt(),
                 slotId = slotId,
-                chargingState = payload.path("transactionInfo").path("chargingState").takeIf { it.isTextual }?.asText(),
-                stoppedReason = payload.path("transactionInfo").path("stoppedReason").takeIf { it.isTextual }?.asText(),
+                chargingState = payload.path("transactionInfo").path("chargingState").takeIf { it.isString }?.asString(),
+                stoppedReason = payload.path("transactionInfo").path("stoppedReason").takeIf { it.isString }?.asString(),
                 idToken = idTokenOfOrNull(payload.path("idToken")),
                 at = timestampOf(payload, record.occurredAt),
                 socPercent = socPercent(payload),
@@ -390,38 +390,38 @@ object EventLogReplay {
 
     private fun authorizeAccepted(records: List<OcppEventRecord>, call: OcppEventRecord): Boolean =
         responseOf(records, call)
-            ?.let { resultPayload(it).path("idTokenInfo").path("status").asText() } ==
+            ?.let { resultPayload(it).path("idTokenInfo").path("status").asString() } ==
             BatterySwapWire.AUTHORIZATION_ACCEPTED
 
     private fun tokenKey(node: JsonNode): String =
-        node.path("idToken").asText() + "|" + node.path("type").asText()
+        node.path("idToken").asString() + "|" + node.path("type").asString()
 
     private fun idTokenOf(node: JsonNode): IdToken =
-        IdToken(node.path("idToken").asText(), node.path("type").asText())
+        IdToken(node.path("idToken").asString(), node.path("type").asString())
 
     private fun idTokenOfOrNull(node: JsonNode): IdToken? {
-        val value = node.path("idToken").takeIf { it.isTextual }?.asText()
-        val type = node.path("type").takeIf { it.isTextual }?.asText()
+        val value = node.path("idToken").takeIf { it.isString }?.asString()
+        val type = node.path("type").takeIf { it.isString }?.asString()
         return if (!value.isNullOrBlank() && !type.isNullOrBlank()) IdToken(value, type) else null
     }
 
     private fun timestampOf(payload: JsonNode, fallback: Instant): Instant =
-        payload.path("timestamp").takeIf { it.isTextual }?.asText()
+        payload.path("timestamp").takeIf { it.isString }?.asString()
             ?.let { runCatching { Instant.parse(it) }.getOrNull() }
             ?: fallback
 
     private fun socPercent(payload: JsonNode): Double? =
         payload.path("meterValue")
             .flatMap { it.path("sampledValue") }
-            .lastOrNull { it.path("measurand").asText() == BatterySwapWire.MEASURAND_SOC }
+            .lastOrNull { it.path("measurand").asString() == BatterySwapWire.MEASURAND_SOC }
             ?.path("value")
             ?.takeIf { it.isNumber }
             ?.asDouble()
 
-    private fun batteriesOf(array: JsonNode): List<ReplayBattery> = array.map { item ->
+    private fun batteriesOf(array: JsonNode): List<ReplayBattery> = array.values().map { item ->
         ReplayBattery(
             slotId = item.path("evseId").asInt(),
-            serialNumber = item.path("serialNumber").asText(),
+            serialNumber = item.path("serialNumber").asString(),
             soC = item.path("soC").asDouble(),
             soH = item.path("soH").asDouble(),
         )

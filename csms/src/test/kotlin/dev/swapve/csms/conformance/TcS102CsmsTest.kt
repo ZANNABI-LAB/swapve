@@ -136,11 +136,11 @@ class TcS102CsmsTest {
             // Tool validation: idToken.idToken 이 설정된 valid_idtoken 이어야 한다.
             assertEquals(
                 ConformanceScenario.VALID_ID_TOKEN.idToken,
-                request.path("idToken").path("idToken").asText(),
+                request.path("idToken").path("idToken").asString(),
             )
             assertEquals(
                 ConformanceScenario.VALID_ID_TOKEN.type,
-                request.path("idToken").path("type").asText(),
+                request.path("idToken").path("type").asString(),
             )
         }
     }
@@ -190,10 +190,10 @@ class TcS102CsmsTest {
         // step 2 원문: `status = Rejected` · `statusInfo.reasonCode = NoBatteryAvailable` (S02.FR.04).
         // 기댓값은 리터럴이다 — [ConformanceScenario] 의 전사 규약. `reasonCode` 는 특히 그렇다:
         // 스키마가 maxLength 밖에 보지 않아 오타든 잘못 고른 사유든 검증을 그냥 통과한다.
-        assertEquals("Rejected", response.path("status").asText())
+        assertEquals("Rejected", response.path("status").asString())
         assertEquals(
             "NoBatteryAvailable",
-            response.path("statusInfo").path("reasonCode").asText(),
+            response.path("statusInfo").path("reasonCode").asString(),
         )
 
         // 적합성 시퀀스 중 CALLERROR 가 오가지 않는다.

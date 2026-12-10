@@ -1,7 +1,5 @@
 package dev.swapve.javacompat;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.swapve.ocpp.session.InboundResponse;
 import dev.swapve.ocpp.session.MessageDirection;
 import dev.swapve.ocpp.session.OcppCall;
@@ -15,6 +13,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -105,7 +105,7 @@ class SessionFromJavaTest {
 
             String outbound = sent.poll(5, TimeUnit.SECONDS);
             assertNotNull(outbound, "CALL 이 나가지 않았다");
-            String messageId = mapper.readTree(outbound).get(1).asText();
+            String messageId = mapper.readTree(outbound).get(1).asString();
 
             session.receive("[3,\"" + messageId + "\",{\"currentTime\":\"2026-09-01T00:00:00Z\"}]")
                     .get(5, TimeUnit.SECONDS);
@@ -144,7 +144,7 @@ class SessionFromJavaTest {
                     "ST-JAVA-01",
                     text -> CompletableFuture.completedFuture(TransmitOutcome.Delivered.INSTANCE),
                     (stationId, call) -> {
-                        handled.add(call.getPayload().get("data").asText());
+                        handled.add(call.getPayload().get("data").asString());
                         return CompletableFuture.completedFuture(
                                 new InboundResponse.Respond(accepted()));
                     });
@@ -203,7 +203,7 @@ class SessionFromJavaTest {
             CompletableFuture<OcppResult> pending = session.call(new OcppCall("Heartbeat", payload()));
             String outbound = sent.poll(5, TimeUnit.SECONDS);
             assertNotNull(outbound, "CALL 이 나가지 않았다");
-            String messageId = mapper.readTree(outbound).get(1).asText();
+            String messageId = mapper.readTree(outbound).get(1).asString();
 
             // 느린 요청을 하나 태우고, 그 뒤에 응답을 넣는다.
             session.receive("[2,\"inbound-1\",\"DataTransfer\",{\"vendorId\":\"swapve\"}]");

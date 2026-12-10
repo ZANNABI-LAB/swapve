@@ -1,7 +1,5 @@
 package dev.swapve.ocpp.session
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
 import dev.swapve.swap.BatteryData
 import dev.swapve.swap.IdToken
 import dev.swapve.swap.SlotId
@@ -15,6 +13,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -144,7 +144,7 @@ class OcppEventLogTest {
 
             "BatterySwap" -> {
                 val key = SwapKey(stationId, SwapRequestId(payload.get("requestId").intValue()))
-                when (payload.get("eventType").textValue()) {
+                when (payload.get("eventType").stringValue()) {
                     "BatteryIn" -> SwapEvent.BatteryIn(key, idTokenOf(payload), batteriesOf(payload), record.occurredAt)
                     "BatteryOut" -> SwapEvent.BatteryOut(key, idTokenOf(payload), batteriesOf(payload), record.occurredAt)
                     "BatteryOutTimeout" -> SwapEvent.BatteryOutTimeout(key, record.occurredAt)
@@ -157,15 +157,15 @@ class OcppEventLogTest {
     }
 
     private fun idTokenOf(payload: ObjectNode) = IdToken(
-        idToken = payload.get("idToken").get("idToken").textValue(),
-        type = payload.get("idToken").get("type").textValue(),
+        idToken = payload.get("idToken").get("idToken").stringValue(),
+        type = payload.get("idToken").get("type").stringValue(),
     )
 
     private fun batteriesOf(payload: ObjectNode): List<BatteryData> =
-        payload.get("batteryData").map {
+        payload.get("batteryData").values().map {
             BatteryData(
                 slotId = SlotId(it.get("evseId").intValue()),
-                serialNumber = it.get("serialNumber").textValue(),
+                serialNumber = it.get("serialNumber").stringValue(),
                 soC = it.get("soC").doubleValue(),
                 soH = it.get("soH").doubleValue(),
             )
