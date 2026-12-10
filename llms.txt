@@ -2,7 +2,7 @@
 
 > OCPP 2.1 Battery Swap (Block S, IEC 63584-210) library and test tooling for the JVM. Two modules are published to Maven Central: `ocpp-core` (OCPP-J framing, validation against the 181 official OCA JSON schemas, a session layer) and `swap-domain` (swap state machine, slot model, invariants; no I/O, no dependencies). The repository also holds a station simulator, a browser control console, and a reference CSMS that are not published as libraries. Kotlin; callable from Java.
 
-Coordinates: `io.github.zannabi-lab:ocpp-core:0.4.1` · `io.github.zannabi-lab:swap-domain:0.4.1`. Packages: `dev.swapve.ocpp.*`, `dev.swapve.swap.*`.
+Coordinates: `io.github.zannabi-lab:ocpp-core:0.5.0` · `io.github.zannabi-lab:swap-domain:0.5.0`. Packages: `dev.swapve.ocpp.*`, `dev.swapve.swap.*`.
 
 Things a code generator gets wrong about this library:
 
