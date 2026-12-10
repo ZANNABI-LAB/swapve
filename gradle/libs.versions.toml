@@ -2,7 +2,7 @@
 kotlin = "2.4.21"
 junit = "5.14.5"
 jackson = "2.23.0"
-networknt = "1.5.9"
+networknt = "3.0.9"
 # slf4j 구현이 없다는 경고를 끄기 위한 no-op 바인딩. 우리 코드는 slf4j 를 쓰지 않는다 —
 # json-schema-validator 가 전이로 slf4j-api 를 끌고 오는 것이 전부다. 아래 라이브러리 주석 참조.
 slf4j = "2.0.20"
