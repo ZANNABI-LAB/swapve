@@ -37,8 +37,8 @@ Each piece stands alone; you are not expected to take all of them.
 
 ```kotlin
 dependencies {
-    implementation("io.github.zannabi-lab:ocpp-core:0.5.0")   // codec · schema validation · session
-    implementation("io.github.zannabi-lab:swap-domain:0.5.0") // the swap state machine, zero dependencies
+    implementation("io.github.zannabi-lab:ocpp-core:0.5.1")   // codec · schema validation · session
+    implementation("io.github.zannabi-lab:swap-domain:0.5.1") // the swap state machine, zero dependencies
 }
 ```
 
@@ -103,8 +103,8 @@ Point the station simulator at any OCPP 2.1 CSMS. It runs a complete Block S swa
 frame it receives against the official schemas — which is how it found a timestamp defect in
 another library ([docs/CONFORMANCE.md](docs/CONFORMANCE.md)).
 
-Releases after 0.5.0 carry `swapve-station-sim-<version>.zip` (about 7 MB, JDK 17 only). Until then,
-use the `station-sim/` directory of `swapve-0.5.0.zip`; it is the same thing.
+Every release from 0.5.1 carries `swapve-station-sim-<version>.zip` — the simulator alone, about
+7 MB. JDK 17 is the only requirement.
 
 ```bash
 unzip swapve-station-sim-<version>.zip && cd swapve-station-sim-<version>
@@ -127,7 +127,7 @@ Every release carries `swapve-<version>.zip` with the reference CSMS, the simula
 console, already built. JDK 17 is the only requirement.
 
 ```bash
-unzip swapve-0.5.0.zip && cd swapve-0.5.0
+unzip swapve-0.5.1.zip && cd swapve-0.5.1
 java -jar csms/csms.jar --csms.security.profile=NONE --csms.api.security.enabled=false   # terminal A
 ./station-sim/bin/station-sim --station-id CS001       # terminal B — one swap, then exits
 ./sim-console/bin/sim-console                          # optional — drive it from a browser

@@ -37,8 +37,8 @@
 
 ```kotlin
 dependencies {
-    implementation("io.github.zannabi-lab:ocpp-core:0.5.0")   // 코덱 · 스키마 검증 · 세션
-    implementation("io.github.zannabi-lab:swap-domain:0.5.0") // 교환 상태머신, 의존성 0
+    implementation("io.github.zannabi-lab:ocpp-core:0.5.1")   // 코덱 · 스키마 검증 · 세션
+    implementation("io.github.zannabi-lab:swap-domain:0.5.1") // 교환 상태머신, 의존성 0
 }
 ```
 
@@ -101,8 +101,8 @@ when (val result = session.call(OcppCall("RequestBatterySwap", payload))) {
 프레임을 하나하나 공식 스키마로 검사합니다. 다른 라이브러리의 시각 형식 결함도 이렇게
 찾았습니다 ([docs/CONFORMANCE.md](docs/CONFORMANCE.md)).
 
-0.5.0 다음 릴리스부터 `swapve-station-sim-<version>.zip` 이 붙습니다 (약 7MB, JDK 17 만 있으면
-됩니다). 그 전에는 `swapve-0.5.0.zip` 의 `station-sim/` 디렉터리를 쓰면 됩니다. 같은 것입니다.
+0.5.1 부터 릴리스마다 시뮬레이터만 담은 `swapve-station-sim-<version>.zip`(약 7MB)이 붙습니다.
+JDK 17 만 있으면 됩니다.
 
 ```bash
 unzip swapve-station-sim-<version>.zip && cd swapve-station-sim-<version>
@@ -124,7 +124,7 @@ unzip swapve-station-sim-<version>.zip && cd swapve-station-sim-<version>
 JDK 17 만 있으면 됩니다.
 
 ```bash
-unzip swapve-0.5.0.zip && cd swapve-0.5.0
+unzip swapve-0.5.1.zip && cd swapve-0.5.1
 java -jar csms/csms.jar --csms.security.profile=NONE --csms.api.security.enabled=false   # 터미널 A
 ./station-sim/bin/station-sim --station-id CS001       # 터미널 B — 교환 1건을 완주하고 끝난다
 ./sim-console/bin/sim-console                          # 선택 — 브라우저에서 조종한다

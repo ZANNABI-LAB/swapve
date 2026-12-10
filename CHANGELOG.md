@@ -11,7 +11,11 @@ repository.
 
 ## [Unreleased]
 
-No library changes yet. Two changes to the tools:
+## [0.5.1] — 2026-12-10
+
+**No library changes.** `ocpp-core` and `swap-domain` are built from the same sources as `0.5.0`;
+they are published again so that the coordinates and the tools stay on one version. What changed
+is the tooling:
 
 ### Added
 
@@ -284,7 +288,8 @@ resolution from Central by a consumer project — deliberately kept as a record 
 <sub>`0.0.1` and `0.1.0` link to the commit that set the version rather than to a tag: both were
 uploaded to Central without a git tag ever being created. Tagging starts at `v0.2.0`.</sub>
 
-[Unreleased]: https://github.com/ZANNABI-LAB/swapve/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/ZANNABI-LAB/swapve/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/ZANNABI-LAB/swapve/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/ZANNABI-LAB/swapve/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/ZANNABI-LAB/swapve/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/ZANNABI-LAB/swapve/compare/v0.3.0...v0.4.0
