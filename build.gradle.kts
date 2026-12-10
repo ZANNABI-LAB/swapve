@@ -277,6 +277,32 @@ val releaseBundle = tasks.register<Zip>("releaseBundle") {
 }
 
 /**
+ * ★ **스테이션 시뮬레이터만 담은 배포물** — 남의 CSMS 를 시험하려는 사람용이다.
+ *
+ * ```
+ * ./gradlew stationSimBundle     # build/distributions/swapve-station-sim-<version>.zip
+ * ```
+ *
+ * `releaseBundle` 은 우리 CSMS 를 띄워 보는 사람을 위한 한 벌(약 48MB)이다. 자기 CSMS 에
+ * 시뮬레이터를 붙여 보려는 사람에게 우리 CSMS 와 콘솔은 필요 없다 — 시뮬레이터 `installDist`
+ * 산출물(약 8MB)과 라이선스만 담는다. 쓰는 법은 README 의 "Test your own CSMS" 절이다.
+ */
+tasks.register<Zip>("stationSimBundle") {
+    group = "distribution"
+    description = "스테이션 시뮬레이터만 담은 배포물 — 자기 CSMS 를 시험하려는 사람용"
+
+    archiveBaseName.set("swapve-station-sim")
+    archiveVersion.set(version.toString())
+    destinationDirectory.set(layout.buildDirectory.dir("distributions"))
+
+    into("swapve-station-sim-$version") {
+        from(project(":station-sim").tasks.named("installDist"))
+        from(layout.projectDirectory.file("LICENSE"))
+        from(layout.projectDirectory.file("NOTICE"))
+    }
+}
+
+/**
  * ★ **두 벌의 README 가 조용히 갈리지 않게 대조한다** (`README.md` ↔ `README.ko.md`).
  *
  * ```

@@ -129,7 +129,7 @@ jobs:
       #   스모크는 사람이 한 번 돌려 확인한다 — 풀어서 두 CLI 의 --help 가 뜨고,
       #   csms.jar 에 시뮬레이터를 붙여 교환 1건이 완주하는지까지다.
       - name: 배포물 한 벌 만들기
-        run: ./gradlew releaseBundle
+        run: ./gradlew releaseBundle stationSimBundle
 
       - name: GitHub Release 에 붙인다
         if: startsWith(github.ref, 'refs/tags/v')
