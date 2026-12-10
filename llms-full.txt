@@ -219,6 +219,30 @@ minutes**. The three `curl` calls were verified in a separate environment as wel
 Spring context on every build.
 </details>
 
+## Test your own CSMS
+
+The station simulator works on its own. **Point it at any OCPP 2.1 CSMS** and it runs a complete
+Block S swap, checking every frame it receives against the official schemas. That is how it found a
+timestamp defect in another library ([docs/CONFORMANCE.md](docs/CONFORMANCE.md)).
+
+Each release carries **`swapve-station-sim-<version>.zip`** (about 7 MB, JDK 17 only); the
+`station-sim/` directory of the full bundle is the same thing.
+
+```bash
+unzip swapve-station-sim-<version>.zip && cd swapve-station-sim-<version>
+./bin/station-sim --csms-url ws://your-csms:9000/ocpp                  # S01 — the station starts the swap
+./bin/station-sim --csms-url ws://your-csms:9000/ocpp --remote-start   # S02 — waits for your RequestBatterySwap
+./bin/station-sim --csms-url ws://your-csms:9000/ocpp --fault-f6       # F6 — drop mid-swap, reconnect, resend
+```
+
+- It connects to `<csms-url>/<station-id>` (default `CS001`) offering `ocpp2.1`, then `ocpp2.0.1`.
+  Add `--password` for Basic auth.
+- A completed swap prints `Exchange complete: …` and exits `0`; anything else exits non-zero.
+- If your CSMS answers a notification it has not implemented (`SecurityEventNotification`, say) with
+  `NotImplemented` or `NotSupported`, the simulator notes it and carries on. Any other error, a reply
+  that breaks the schema, or a timeout fails the run.
+- `--help` lists every option: slots, set size, swap order, tokens.
+
 ## What this is not
 
 **Not a production system.** The absences come first.

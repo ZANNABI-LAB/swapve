@@ -189,6 +189,29 @@ curl -X POST localhost:8080/api/swaps -H 'Content-Type: application/json' \
 `SwapApiTest` · `SwapMetricsApiTest` · `ChargingApiTest` 가 매 빌드마다 이를 다시 확인합니다.
 </details>
 
+## 내 CSMS 시험하기
+
+스테이션 시뮬레이터는 혼자서도 쓸 수 있습니다. **어떤 OCPP 2.1 CSMS 에든 붙이면** Block S 교환을
+끝까지 돌리고, 받은 프레임을 하나하나 공식 스키마로 검사합니다. 다른 라이브러리의 시각 형식
+결함도 이렇게 찾았습니다 ([docs/CONFORMANCE.md](docs/CONFORMANCE.md)).
+
+릴리스마다 **`swapve-station-sim-<version>.zip`** 이 붙습니다 (약 7MB, JDK 17 만 있으면 됩니다).
+전체 묶음의 `station-sim/` 디렉터리도 같은 것입니다.
+
+```bash
+unzip swapve-station-sim-<version>.zip && cd swapve-station-sim-<version>
+./bin/station-sim --csms-url ws://your-csms:9000/ocpp                  # S01 — 스테이션이 교환을 시작
+./bin/station-sim --csms-url ws://your-csms:9000/ocpp --remote-start   # S02 — 당신의 RequestBatterySwap 을 기다림
+./bin/station-sim --csms-url ws://your-csms:9000/ocpp --fault-f6       # F6 — 교환 중 끊김, 재접속, 재전송
+```
+
+- `<csms-url>/<station-id>`(기본 `CS001`)로 접속하고, 서브프로토콜은 `ocpp2.1` 다음 `ocpp2.0.1`
+  순으로 제안합니다. Basic 인증은 `--password` 를 붙입니다.
+- 교환을 마치면 `Exchange complete: …` 를 찍고 `0` 으로 끝납니다. 그 밖에는 0 이 아닌 값으로 끝납니다.
+- 구현하지 않은 알림(`SecurityEventNotification` 등)에 `NotImplemented` · `NotSupported` 로 답하면
+  기록만 하고 계속합니다. 그 밖의 오류, 스키마를 어긴 응답, 타임아웃은 실행을 실패시킵니다.
+- 슬롯 수 · 세트 크기 · 교환 순서 · 토큰 같은 나머지 옵션은 `--help` 에 있습니다.
+
 ## 무엇이 아닌가
 
 **프로덕션 시스템이 아닙니다.** 없는 것을 먼저 적습니다.
