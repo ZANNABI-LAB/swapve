@@ -4,6 +4,8 @@
 
 Coordinates: `io.github.zannabi-lab:ocpp-core:0.5.0` · `io.github.zannabi-lab:swap-domain:0.5.0`. Packages: `dev.swapve.ocpp.*`, `dev.swapve.swap.*`.
 
+Every document and example below, concatenated into one file: [llms-full.txt](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/llms-full.txt).
+
 Things a code generator gets wrong about this library:
 
 - **There are no message DTO classes.** Do not invent `RequestBatterySwapRequest` or similar types. Payloads are Jackson 3 `JsonNode` / `ObjectNode`, built by hand and checked with `OcppPayloadValidator` (`validateCall`, `validateCallResult`) against the official schemas. This is deliberate: the schemas are CC BY-ND 4.0, so transcribing them into classes would make a derivative.
@@ -42,4 +44,5 @@ Complete programs that the build compiles and runs on every check — copy from 
 ## Optional
 
 - [Changelog](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/CHANGELOG.md)
+- [AGENTS.md](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/AGENTS.md): for agents changing this repository — gates, build checks, rules
 - [Publishing](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/docs/PUBLISHING.md): how releases reach Maven Central

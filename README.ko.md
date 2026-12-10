@@ -317,6 +317,10 @@ battery swap **via a smartphone app, e.g. by scanning a QR code**"*. 즉
   `CompletableFuture` 입니다
 - **`session.call` 은 봉인된 `OcppResult` 를 돌려줍니다.** 프로토콜 결과로 예외를 던지지 않습니다
 
+문서와 예제를 한 번에 넣으려면 **[llms-full.txt](llms-full.txt)** 를 쓰세요 — llms.txt 가 가리키는
+파일을 이어 붙인 것입니다. 이 저장소 *안에서* 일하는 에이전트는 **[AGENTS.md](AGENTS.md)** 에서
+시작합니다 — 게이트, 빌드 검사, 그 검사가 지키는 규칙이 있습니다.
+
 KDoc 으로 만든 API 문서: javadoc.io 의 [ocpp-core](https://javadoc.io/doc/io.github.zannabi-lab/ocpp-core)
 · [swap-domain](https://javadoc.io/doc/io.github.zannabi-lab/swap-domain).
 
