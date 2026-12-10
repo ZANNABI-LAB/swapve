@@ -19,6 +19,11 @@ updates:
       # 올리기로 정할 때 이 줄과 build.gradle.kts 를 함께 고친다.
       - dependency-name: "org.jetbrains.kotlin*"
         versions: [">= 2.6.0"]
+      # ⚠️ Jackson 은 Spring Boot 가 관리하는 줄(4.2 → 3.1)에 묶는다. `ocpp-core` 가 더 높은 판을
+      # 요구하면 Boot 를 쓰는 소비자의 Jackson 까지 끌어올린다(0.5.0 의 결정). 3.1 의 패치는 받는다.
+      # Boot 가 관리하는 줄을 올리면 이 줄과 libs.versions.toml 의 주석을 함께 고친다.
+      - dependency-name: "tools.jackson*"
+        versions: [">= 3.2.0"]
     groups:
       # ⚠️ maven-publish 와 Dokka 는 지원하는 Kotlin 판이 정해져 있다
       # (gradle/libs.versions.toml). 따로 올리면 둘 중 하나가 빌드를 세운다.
