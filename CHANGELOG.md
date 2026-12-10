@@ -11,6 +11,19 @@ repository.
 
 ## [Unreleased]
 
+No library changes yet. Two changes to the tools:
+
+### Added
+
+- A **station simulator bundle** (`swapve-station-sim-<version>.zip`, about 7 MB) is attached to
+  every tagged release next to the full bundle, for someone who wants to point the simulator at
+  their own CSMS and needs nothing else. The README's *Test your own CSMS* section shows how.
+- **Interoperability that repeats.** [`interop/monta`](interop/monta/README.md) builds a minimal CSMS
+  on [monta-app/library-ocpp](https://github.com/monta-app/library-ocpp) and runs S01, S02 and F6
+  against it; the Interop workflow does so on pull requests that touch the simulator or `ocpp-core`,
+  and weekly. It is not a gate. The first run found a timestamp defect in that library
+  ([docs/CONFORMANCE.md](docs/CONFORMANCE.md)).
+
 ## [0.5.0] — 2026-12-10
 
 **Breaking.** `ocpp-core`'s public API moves from Jackson 2 to Jackson 3, and the Kotlin floor

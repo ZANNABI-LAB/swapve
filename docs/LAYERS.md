@@ -6,7 +6,8 @@
 > coroutines.** The **session layer above them is coroutine-only**, and you supply the transport.
 > `swap-domain` never leaves the Kotlin standard library.
 >
-> **From Java**, L1 and L2 work. L3 does not — measured, not assumed ([§4](#4-can-you-use-it-from-java--measured)).
+> **From Java**, L1 and L2 work directly; L3 works through `OcppSessionsAsync`, not the raw `OcppSession`
+> constructor — measured, not assumed ([§4](#4-can-you-use-it-from-java--measured)).
 
 ---
 
@@ -16,7 +17,7 @@
    ┌──────────────────────────────────────────────────────────┐
    │  your transport adapter  (WebSocket · test harness · …)   │
    └───────────────────────────┬──────────────────────────────┘
-                               │  suspend (String) -> Unit
+                               │  suspend (String) -> TransmitOutcome
    ┌───────────────────────────┴──────────────────────────────┐
    │  L3  session      dev.swapve.ocpp.session                 │  ← coroutine-only
    │      OcppSession · InboundCallLedger · StationSerializer  │     Clock injected
@@ -111,8 +112,11 @@ that it requires coroutines.**
 ```kotlin
 val session = OcppSession(
     stationId = "CS001",
-    transmit  = { text -> withContext(Dispatchers.IO) { socket.send(text) } },  // ← the transport is yours
-    onCall    = { id, call -> router.handle(id, call) },                        //   suspend (String) -> Unit
+    transmit  = { text ->                                                       // ← the transport is yours:
+        if (socket.trySend(text)) TransmitOutcome.Delivered                     //   suspend (String) -> TransmitOutcome
+        else TransmitOutcome.Gone("socket closed")                              //   report a dead line, don't throw
+    },
+    onCall    = { id, call -> router.handle(id, call) },
     eventSink = eventSink,
     ledger    = ledger,          // keyed by stationId — outlives the session
     serializer = serializer,     // likewise

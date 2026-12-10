@@ -16,7 +16,8 @@ the root `build.gradle.kts`.
 
 ## Status
 
-**The namespace `io.github.zannabi-lab` is registered, and `0.0.1` was released on 2026-08-21.**
+**The namespace `io.github.zannabi-lab` is registered. Releases from `0.0.1` (2026-08-21) through
+`0.5.0` (2026-12-10) are on Central.**
 
 > How the namespace was obtained is worth recording. Central does **not** register organization
 > namespaces automatically — the Portal only grants `io.github.<username>` for the GitHub username
@@ -162,17 +163,33 @@ rm -rf ~/.m2/repository/io/github/zannabi-lab
 
 ## Releasing
 
+**The normal path is a tag.** Commit the new `version` in `gradle.properties` on `main`, then push
+`v<version>`. [`release.yml`](../.github/workflows/release.yml) then:
+
+1. fails unless the tag and `version` match;
+2. runs the L1–L3 gates again;
+3. uploads to Central — **only if `ocpp-core` or `swap-domain` changed since the previous tag**. A
+   release that only improves the tools skips the upload and says so in the run summary; the
+   `force_publish` input of a manual run overrides that;
+4. builds `swapve-<version>.zip` and `swapve-station-sim-<version>.zip` and attaches both to the
+   GitHub Release.
+
+It only **uploads**. A person still looks at the file list and the POM in the Portal and presses
+Publish, because a published version cannot be deleted. The workflow needs five repository secrets
+— the Portal token pair and the signing key, its ID and its password; the header of `release.yml`
+lists them and the two ways the key is commonly pasted wrong.
+
+The local commands remain as a fallback, with the same credentials in `~/.gradle/gradle.properties`:
+
 ```bash
 ./gradlew publishToMavenCentral            # upload only — a human releases it in the Portal
 ./gradlew publishAndReleaseToMavenCentral  # upload and release automatically
 ```
 
-**Always use the first form for a first release.** It is better to keep the step where a person
-looks at the file list and the POM once more and then presses the button, because it cannot be
-undone.
+Prefer the first form for the same reason.
 
-The version is one line in `gradle.properties`. The plan was **`0.0.1` first to walk the whole
-path, then `0.1.0`** — `0.0.1` remaining is not a cost, it is a record.
+The first releases were **`0.0.1` to walk the whole path, then `0.1.0`** — `0.0.1` remaining is not
+a cost, it is a record.
 
 Watch it land:
 
@@ -190,3 +207,5 @@ release; the search index takes longer still.
 - Regenerate `llms-full.txt` with `./gradlew generateLlmsFull` — it carries the same coordinates, and
   `checkLlmsFull` fails the build until it matches
 - Add the version to [`CHANGELOG.md`](../CHANGELOG.md)
+- Fill the GitHub Release notes from that CHANGELOG entry — the workflow attaches the bundles but
+  leaves the notes empty

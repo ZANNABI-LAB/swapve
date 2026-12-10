@@ -17,7 +17,7 @@
   <a href="https://github.com/ZANNABI-LAB/swapve/actions/workflows/ci.yml"><img src="https://github.com/ZANNABI-LAB/swapve/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="license"></a>
   <img src="https://img.shields.io/badge/OCPP-2.1%20Edition%202-informational" alt="OCPP 2.1">
-  <img src="https://img.shields.io/badge/Kotlin-2.1-7F52FF" alt="Kotlin">
+  <img src="https://img.shields.io/badge/Kotlin-2.2%2B-7F52FF" alt="Kotlin">
   <img src="https://img.shields.io/badge/JDK-17-orange" alt="JDK 17">
 </p>
 
@@ -110,7 +110,7 @@ the control console already built — JDK 17 is the only requirement.
 
 ```bash
 unzip swapve-0.5.0.zip && cd swapve-0.5.0
-java -jar csms/csms.jar --csms.security.profile=NONE   # terminal A
+java -jar csms/csms.jar --csms.security.profile=NONE --csms.api.security.enabled=false   # terminal A
 ./station-sim/bin/station-sim --station-id CS001       # terminal B — one swap, then exits
 ./sim-console/bin/sim-console                          # optional — drive it from a browser
 ```
@@ -198,8 +198,8 @@ The station simulator works on its own. **Point it at any OCPP 2.1 CSMS** and it
 Block S swap, checking every frame it receives against the official schemas. That is how it found a
 timestamp defect in another library ([docs/CONFORMANCE.md](docs/CONFORMANCE.md)).
 
-Each release carries **`swapve-station-sim-<version>.zip`** (about 7 MB, JDK 17 only); the
-`station-sim/` directory of the full bundle is the same thing.
+Releases after 0.5.0 carry **`swapve-station-sim-<version>.zip`** (about 7 MB, JDK 17 only). Until
+then, use the `station-sim/` directory of `swapve-0.5.0.zip` — it is the same thing.
 
 ```bash
 unzip swapve-station-sim-<version>.zip && cd swapve-station-sim-<version>
@@ -268,8 +268,9 @@ the Block S messages (`RequestBatterySwap`, `BatterySwap` transaction events), p
 ## Verification — three gates
 
 The three gates **answer different questions**, which is why they were not merged into one. All
-three run on every push in [GitHub Actions](.github/workflows/ci.yml), never squashed into a single
-command, so that "the unit tests passed but conformance broke" cannot hide inside one green check.
+three run on every pull request and every push to `main` in [GitHub Actions](.github/workflows/ci.yml),
+alongside three narrower subsets of `:csms:test` (L4 recovery and retention, L5 station
+authentication, L6 REST and console authentication), never squashed into a single command, so that "the unit tests passed but conformance broke" cannot hide inside one green check.
 
 | Gate | Command | What it guarantees |
 |---|---|---|
@@ -369,7 +370,7 @@ API reference generated from the KDoc: [ocpp-core](https://javadoc.io/doc/io.git
 | [docs/CONFORMANCE.md](docs/CONFORMANCE.md) | Conformance cases · success criteria S1–S7 · audit output · limits of self-verification |
 | [docs/PUBLISHING.md](docs/PUBLISHING.md) | How releases reach Maven Central — and the rehearsal that must pass first |
 
-> The documents under `docs/` are **English only**, deliberately — keeping 1,100 lines in two
+> The documents under `docs/` are **English only**, deliberately — keeping 1,800 lines in two
 > languages guarantees they drift apart. This README is the one page kept in both, and a build check
 > compares the two files' section count, Maven coordinates and links so they cannot drift quietly.
 

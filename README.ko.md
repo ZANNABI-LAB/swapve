@@ -17,7 +17,7 @@
   <a href="https://github.com/ZANNABI-LAB/swapve/actions/workflows/ci.yml"><img src="https://github.com/ZANNABI-LAB/swapve/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="license"></a>
   <img src="https://img.shields.io/badge/OCPP-2.1%20Edition%202-informational" alt="OCPP 2.1">
-  <img src="https://img.shields.io/badge/Kotlin-2.1-7F52FF" alt="Kotlin">
+  <img src="https://img.shields.io/badge/Kotlin-2.2%2B-7F52FF" alt="Kotlin">
   <img src="https://img.shields.io/badge/JDK-17-orange" alt="JDK 17">
 </p>
 
@@ -109,7 +109,7 @@ Java 소비자는 같은 것을 `OcppSessionsAsync` 로 씁니다. **Kotlin 소�
 
 ```bash
 unzip swapve-0.5.0.zip && cd swapve-0.5.0
-java -jar csms/csms.jar --csms.security.profile=NONE   # 터미널 A
+java -jar csms/csms.jar --csms.security.profile=NONE --csms.api.security.enabled=false   # 터미널 A
 ./station-sim/bin/station-sim --station-id CS001       # 터미널 B — 교환 1건을 완주하고 끝난다
 ./sim-console/bin/sim-console                          # 선택 — 브라우저에서 조종한다
 ```
@@ -195,8 +195,8 @@ curl -X POST localhost:8080/api/swaps -H 'Content-Type: application/json' \
 끝까지 돌리고, 받은 프레임을 하나하나 공식 스키마로 검사합니다. 다른 라이브러리의 시각 형식
 결함도 이렇게 찾았습니다 ([docs/CONFORMANCE.md](docs/CONFORMANCE.md)).
 
-릴리스마다 **`swapve-station-sim-<version>.zip`** 이 붙습니다 (약 7MB, JDK 17 만 있으면 됩니다).
-전체 묶음의 `station-sim/` 디렉터리도 같은 것입니다.
+0.5.0 다음 릴리스부터 **`swapve-station-sim-<version>.zip`** 이 붙습니다 (약 7MB, JDK 17 만 있으면
+됩니다). 그 전에는 `swapve-0.5.0.zip` 의 `station-sim/` 디렉터리를 쓰면 됩니다 — 같은 것입니다.
 
 ```bash
 unzip swapve-station-sim-<version>.zip && cd swapve-station-sim-<version>
@@ -261,7 +261,9 @@ Java 행이 바로 그 경고가 현실이 된 자리입니다. 그 구현의 Ba
 ## 검증 — 게이트 세 개
 
 세 게이트는 **서로 다른 질문에 답합니다.** 그래서 하나로 합치지 않았습니다. 셋 다
-[GitHub Actions](.github/workflows/ci.yml) 에서 푸시마다 돌고, 한 줄로 합치지 않습니다 —
+[GitHub Actions](.github/workflows/ci.yml) 에서 PR 마다, 그리고 `main` 에 푸시할 때마다 돌고,
+`:csms:test` 의 좁은 부분집합 셋(L4 복구·보존, L5 스테이션 인증, L6 REST·콘솔 인증)도 함께 돕니다.
+한 줄로 합치지 않습니다 —
 합치면 "단위는 통과했는데 적합성이 깨졌다"가 초록 체크 하나 뒤에 숨습니다.
 
 | 게이트 | 명령 | 무엇을 보장하나 |
@@ -360,7 +362,7 @@ KDoc 으로 만든 API 문서: javadoc.io 의 [ocpp-core](https://javadoc.io/doc
 | [docs/CONFORMANCE.md](docs/CONFORMANCE.md) | 적합성 케이스 · 성공 기준 S1~S7 · 감사 출력 · 자체 검증의 한계 |
 | [docs/PUBLISHING.md](docs/PUBLISHING.md) | Maven Central 배포 절차와 그 앞에 두는 리허설 |
 
-> `docs/` 의 문서는 **영문 단일본**입니다. 1,100줄을 두 언어로 유지하면 반드시 어긋나기
+> `docs/` 의 문서는 **영문 단일본**입니다. 1,800줄을 두 언어로 유지하면 반드시 어긋나기
 > 때문에 일부러 그렇게 두었습니다. 두 언어로 유지하는 것은 이 README 한 장이고, 두 파일의
 > 절 제목 수·Maven 좌표·링크가 어긋나지 않는지는 빌드 검사가 대조합니다.
 

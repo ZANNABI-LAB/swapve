@@ -28,7 +28,8 @@ the tests is green and has checked nothing. CI also runs L4–L6, which are subs
 
 `interop/monta/run.sh` runs the simulator against a CSMS built on another author's library (JDK 25,
 see [interop/monta](interop/monta/README.md)). It is not a gate: a red run there can be the peer's
-fault. Run it when you change `station-sim` or `ocpp-core`.
+fault. Run it when you change `station-sim` or `ocpp-core`; CI also runs it as the Interop workflow
+([interop.yml](.github/workflows/interop.yml)) on such pull requests and weekly.
 
 ## Checks that fail the build
 
@@ -69,6 +70,8 @@ These are `check*` tasks wired into `build`. When one fails, fix the cause; do n
 ## Releases
 
 Tagging `v<version>` on `main` runs [release.yml](.github/workflows/release.yml), which uploads to
-Maven Central; a maintainer then presses Publish in the Central Portal. Uploaded versions cannot be
+Maven Central (skipped when `ocpp-core` and `swap-domain` are unchanged since the previous tag) and
+attaches the `swapve-*.zip` bundles to the GitHub Release; a maintainer then presses Publish in the
+Central Portal. Uploaded versions cannot be
 deleted. Procedure and rehearsal: [docs/PUBLISHING.md](docs/PUBLISHING.md). Do not tag, publish or
 touch credentials unless a maintainer asks.

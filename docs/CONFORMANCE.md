@@ -31,7 +31,7 @@ criterion S4; 20 stations · 60 swaps · 2,520 messages.* Columns are **item · 
 verdict**. The items are: battery count conserved · zero double-booked slots · zero lost messages ·
 `(stationId, requestId)` unique · swap and charging kept separate · event-log ordering · state
 rebuilt from the log matches the registries · zero official-schema violations · zero CALLERRORs.
-Log message localization is still open, together with the docs.</sub>
+Localizing the audit output is still open.</sub>
 
 > **The audit is itself tested.** `InvariantAuditTest` feeds in logs with one invariant
 > deliberately broken at a time and requires the corresponding row to turn red (it runs in L1).
@@ -114,8 +114,8 @@ a stand-in.
 | Layer | External referee | What stands in for one |
 |---|---|---|
 | Payload ↔ schema | ✅ yes | The 181 official JSON schemas under `schemas/`. `SchemaCrossCheckTest` validates every message in both directions; `WireContractTest` looks our own constants up in the schema `enum`s |
-| OCPP-J framing · correlation | ⚠️ **partly, three times** | Three third-party implementations have accepted our CALL, CALLRESULT and CALLERROR frames and correlated them by `messageId` (see below). Between those runs, `OcppFrameCodecTest` decodes the Part 4 §4.2.1–4.2.4 example frames verbatim and `ProtocolContractTest` asserts against string literals rather than production constants |
-| Timeouts · reconnection | ⚠️ **partly, once** | A third-party JVM CSMS was stood up locally and driven through both a stalled reply and a mid-swap disconnect (see below). Between those runs, `OcppSessionTimeoutTest` pins Part 4 §4.1.1 behaviour, but the reading of the specification is ours and is shared by both ends |
+| OCPP-J framing · correlation | ⚠️ **partly, four times** | Four third-party implementations have accepted our CALL, CALLRESULT and CALLERROR frames and correlated them by `messageId` (see below). Between those runs, `OcppFrameCodecTest` decodes the Part 4 §4.2.1–4.2.4 example frames verbatim and `ProtocolContractTest` asserts against string literals rather than production constants |
+| Timeouts · reconnection | ⚠️ **partly** | A third-party JVM CSMS was stood up locally and driven through both a stalled reply and a mid-swap disconnect; a second one repeats the mid-swap disconnect in CI (see below). The stalled reply has been exercised once. Between those runs, `OcppSessionTimeoutTest` pins Part 4 §4.1.1 behaviour, but the reading of the specification is ours and is shared by both ends |
 
 **What the literal assertions buy — and what they do not.** `ProtocolContractTest` and every
 conformance case in this document write their expectations as string literals in the test file
@@ -169,7 +169,7 @@ no `enum` to check against: `component.name`, `variable.name`, `SecurityEventNot
 `idToken.type` are free-form strings in the schemas. For three of them the comments are no longer the
 only evidence — a third-party CSMS read our `Connector`, `AvailabilityState` and `ISO14443` back out
 and acted on them (below). `SecurityEventNotification.type` is still comment-only: one peer did not
-implement the message at all and the other accepted it without saying what it made of the value. Note also what `WireContractTest` cannot see even where an `enum` exists:
+implement the message at all and the others accepted it without saying what they made of the value. Note also what `WireContractTest` cannot see even where an `enum` exists:
 it catches a value the standard does not allow, but not **the wrong choice among allowed values** —
 that requires reading the specification text.
 
@@ -237,7 +237,9 @@ year; disagreeing with it proves little in either direction. The second is certi
 into there most likely sit outside the scope of its certification. The third is a library rather
 than a deployed CSMS: its Battery Swapping module is not mentioned in its own README, is absent from
 its published artifacts, and the server we ran it in was written here, so what it proves is that
-*another author's reading of Block S accepts our frames* — not that any product does. An outside
+*another author's reading of Block S accepts our frames* — not that any product does. The fourth is
+the same kind of referee: a library, published this time, inside a test server written here — and
+that server hands the library UTC times to step around the defect it was found to have. An outside
 implementation being wrong is a real outcome of interoperability testing, and it is not the same as
 our being right.
 

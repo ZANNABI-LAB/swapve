@@ -1,8 +1,8 @@
 # ★ 이 파일의 게이트 목록이 이 프로젝트의 **완료의 정의**다.
 # 로컬에서 무엇을 돌렸든 판정은 여기서 난다. 게이트를 늘리거나 고칠 때
-# README 의 "개발 방식" 절도 같이 본다 — 두 곳이 갈리면 문서가 거짓이 된다.
+# README 두 벌의 "Verification / 검증" 절과 AGENTS.md 도 같이 본다 — 두 곳이 갈리면 문서가 거짓이 된다.
 #
-#   L1 단위        :csms:cleanTest build     — 단위 시험 + 모듈 경계 검증 5종 + Java 호환 시험
+#   L1 단위        :csms:cleanTest build     — 단위 시험 + 모듈 경계 검증(check* 태스크) + Java 호환 시험
 #   L2 표준 적합성  conformanceTest           — TC_S_102/103_CSMS + 실패 F1~F6 (인증 BASIC)
 #   L3 부하 + 감사  auditTest                 — 스테이션 20대 동시 → 불변식 감사 (S4, 인증 BASIC)
 #   L4 복구·보존   EventLogRecovery/Retention/SwapMetrics
