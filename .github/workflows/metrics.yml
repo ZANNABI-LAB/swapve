@@ -1,0 +1,54 @@
+# 저장소 지표를 하루 한 번 `metrics` 브랜치에 쌓는다. 수집 내용은 .github/metrics/collect.mjs.
+#
+# 코드 브랜치에는 아무것도 쓰지 않는다 — 데이터 커밋이 main 이력을 덮으면 코드 변경이 묻힌다.
+#
+# ⚠️ 방문 · 클론 · 유입 경로는 GITHUB_TOKEN 으로 읽을 수 없다. 저장소 시크릿 `METRICS_TOKEN`
+#    (fine-grained PAT, 이 저장소 한정, Administration: Read-only)이 있으면 함께 모으고,
+#    없으면 그 항목만 빈 채로 나머지를 모은다. GitHub 는 트래픽을 14일치만 보관하므로
+#    시크릿을 늦게 넣을수록 잃는 날이 늘어난다.
+
+name: Metrics
+
+on:
+  schedule:
+    - cron: '17 15 * * *'   # 매일 00:17 KST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency: metrics
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: metrics 브랜치 준비
+        run: |
+          if git ls-remote --exit-code --heads origin metrics; then
+            git fetch --depth=1 origin metrics:metrics
+            git worktree add data metrics
+          else
+            git worktree add --orphan -b metrics data
+          fi
+
+      - name: 수집
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRAFFIC_TOKEN: ${{ secrets.METRICS_TOKEN }}
+        run: node .github/metrics/collect.mjs data
+
+      - name: 커밋
+        working-directory: data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "metrics $(date -u +%F)"
+          git push origin metrics
