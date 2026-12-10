@@ -213,9 +213,10 @@ In January 2025, OCPP 2.1 formally absorbed the **Battery Swap functional block 
 covering battery exchange for two- and three-wheelers (scooters, e-bikes) as well as full-size EVs.
 
 **"Supports 2.1" is not this project's differentiator.** A re-check in August 2026 found several
-implementations working on 2.1, and one of them turned out to carry Block S. The claim here is
-narrower than it once was: **one open-source server-side Block S implementation exists, and no
-station-side implementation or Block S test tooling was found besides this one.**
+implementations working on 2.1, and one of them turned out to carry Block S; a second followed in
+December 2026. The claim here is narrower than it once was: **open-source server-side Block S
+implementations exist, and no station-side implementation or Block S test tooling was found besides
+this one.**
 
 | Project | Role | OCPP 2.1 | Block S |
 |---|---|---|---|
@@ -224,6 +225,7 @@ station-side implementation or Block S test tooling was found besides this one.*
 | [MaEVe](https://github.com/thoughtworks/maeve-csms) | CSMS (Go) | ❌ 1.6J + 2.0.1 | ❌ |
 | [EVerest libocpp](https://github.com/EVerest/libocpp) | **Charger-side** library (C++) | "in development" | not mentioned |
 | [Java-OCA-OCPP](https://github.com/ChargeTimeEU/Java-OCA-OCPP) | Library (Java) | ✅ 2.1 tree | ✅ **server-side**, undocumented and not in its published artifacts |
+| [library-ocpp](https://github.com/monta-app/library-ocpp) (Monta) | Library (Kotlin) | ✅ `v21` module | ✅ **server-side**, published on JitPack — this repo's simulator runs against it in CI ([interop/monta](interop/monta/README.md)) |
 | Solidstudio VCP | **CS simulator** | ✅ supported | undetermined |
 | ocpp-rs | Library + simulator (Rust) | ❌ 1.6J / 2.0.1 | ❌ |
 | tzi-OCTT | CSMS verification pytest suite | ❌ 2.0.1 / 1.6J | — |
@@ -257,13 +259,14 @@ restores them, and a gate that did not actually run the tests is green and has c
 indistinguishable from a check that never ran — and the audit is itself tested against deliberately
 corrupted logs.
 
-**Tested against someone else's server.** The simulator has been pointed at **three independent
+**Tested against someone else's server.** The simulator has been pointed at **four independent
 open-source implementations**, one of them OCA-certified for OCPP 2.0.1. Handshake, subprotocol
 negotiation, `BootNotification`, `NotifyEvent`, `TransactionEvent` and message correlation all held,
 and **three defects in this repository were found that way**. The third peer carried **Block S end
 to end under someone else's handler** — station-initiated and CSMS-initiated swaps both, `requestId`
 adopted and correlated, our CALL timeout driven by a stalled reply, and a retransmission answered
-after a mid-swap reconnect.
+after a mid-swap reconnect. **The fourth runs on every relevant pull request** — a published Kotlin
+library, so the same swaps are repeated in CI rather than once by hand.
 
 > Sample output · success criteria S1–S7 · the full conformance case list · what the interoperability
 > runs covered and where they stopped → **[docs/CONFORMANCE.md](docs/CONFORMANCE.md)**
