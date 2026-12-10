@@ -1,5 +1,12 @@
 server:
   port: 8080
+  servlet:
+    encoding:
+      # ⚠️ 응답 charset 을 서버 로캘에 맡기지 않는다. Spring Boot 는 en · fr 로캘에만 UTF-8 을
+      # 매핑하므로, 한국어 OS 에서 띄우면 운영 화면이 charset 없는 `text/html` 로 나간다.
+      # 브라우저는 `<meta charset>` 으로 버티지만 HTTP 클라이언트는 ISO-8859-1 로 읽는다 —
+      # `StationsApiTest` 가 Windows 에서만 빨갛던 이유다.
+      force-response: true
   ssl:
     # wss/TLS 종료는 설정으로 켜고 끈다 (PLAN §11.4). 직접 종료하려면 enabled=true 와 함께
     # key-store / key-store-password / key-store-type 등을 채운다. 리버스 프록시가 앞단에서
