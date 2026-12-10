@@ -14,8 +14,9 @@ import dev.swapve.station.StationSimulator
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.resttestclient.TestRestTemplate
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate
 import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.boot.test.web.client.TestRestTemplate
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.context.annotation.Import
 import org.springframework.http.HttpEntity
@@ -44,6 +45,7 @@ import kotlin.test.assertTrue
  * 본문을 [JsonNode] 로 읽어 **필드 이름을 직접** 확인한다. 우리 DTO 로 되읽으면 필드 이름이
  * 바뀌어도 시험은 통과하고, 그때 깨지는 것은 앱이다. 계약 시험은 전선 위의 이름을 봐야 한다.
  */
+@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(FixedClockConfig::class)
 @ContextConfiguration(initializers = [ApiCredentialsInitializer::class])

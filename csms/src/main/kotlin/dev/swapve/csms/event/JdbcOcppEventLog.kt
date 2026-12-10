@@ -116,14 +116,14 @@ class JdbcOcppEventLog(private val jdbc: JdbcTemplate) : OcppEventSink {
         )
 
     fun stationIds(): List<String> =
-        jdbc.queryForList("SELECT DISTINCT station_id FROM ocpp_event ORDER BY station_id", String::class.java)
+        jdbc.queryForList("SELECT DISTINCT station_id FROM ocpp_event ORDER BY station_id", String::class.java).filterNotNull()
 
     fun stationIdsSince(from: Instant): List<String> =
         jdbc.queryForList(
             "SELECT DISTINCT station_id FROM ocpp_event WHERE occurred_at >= ? ORDER BY station_id",
             String::class.java,
             Timestamp.from(from),
-        )
+        ).filterNotNull()
 
     /**
      * 한 스테이션의 **가장 최근** 기록 [limit] 개를, 오래된 것부터.

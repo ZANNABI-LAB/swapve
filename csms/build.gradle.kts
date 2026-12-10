@@ -27,6 +27,7 @@ dependencies {
     implementation(project(":ocpp-core"))
     implementation(project(":swap-domain"))
     implementation(libs.spring.boot.starter.websocket)
+    implementation(libs.spring.boot.jackson2)
     // 보안 프로파일 1 은 BCrypt 해시 검증만 필요하다. starter-security 를 넣으면
     // 필터체인 자동설정이 붙어 WebSocket 핸드셰이크 경계가 두 군데가 된다.
     implementation(libs.spring.security.crypto)
@@ -41,6 +42,8 @@ dependencies {
     annotationProcessor(libs.spring.boot.configuration.processor)
 
     testImplementation(libs.spring.boot.starter.test)
+    testImplementation(libs.spring.boot.resttestclient)
+    testImplementation(libs.spring.boot.restclient)
     // 성공 기준 S1 — 시뮬레이터와 CSMS 를 한 테스트 안에서 **실제 소켓으로** 붙인다.
     // 시험 전용 의존이다. main 의 의존 방향은 그대로 csms → (ocpp-core, swap-domain) 이고,
     // station-sim 은 Spring 을 여전히 모른다.

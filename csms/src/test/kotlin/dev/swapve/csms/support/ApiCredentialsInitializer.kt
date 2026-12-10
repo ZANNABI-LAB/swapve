@@ -2,7 +2,7 @@ package dev.swapve.csms.support
 
 import org.springframework.beans.BeansException
 import org.springframework.beans.factory.config.BeanPostProcessor
-import org.springframework.boot.test.web.client.TestRestTemplate
+import org.springframework.boot.resttestclient.TestRestTemplate
 import org.springframework.context.ApplicationContextInitializer
 import org.springframework.context.ConfigurableApplicationContext
 import org.springframework.core.env.MapPropertySource
