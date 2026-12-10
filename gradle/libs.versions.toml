@@ -1,27 +1,29 @@
 [versions]
-kotlin = "2.1.0"
-junit = "5.11.4"
-jackson = "2.18.2"
-networknt = "1.5.6"
+kotlin = "2.4.21"
+junit = "5.14.5"
+jackson = "2.23.0"
+networknt = "1.5.9"
 # slf4j 구현이 없다는 경고를 끄기 위한 no-op 바인딩. 우리 코드는 slf4j 를 쓰지 않는다 —
 # json-schema-validator 가 전이로 slf4j-api 를 끌고 오는 것이 전부다. 아래 라이브러리 주석 참조.
-slf4j = "2.0.16"
-coroutines = "1.10.1"
+slf4j = "2.0.20"
+# ⚠️ 공개 모듈의 Kotlin 하한(2.1)을 정한다 — `ocpp-core` 가 api 로 내보내므로 소비자에게 그대로
+# 전이된다. 1.10.x 가 stdlib 2.1.0 을 요구하는 마지막 줄이다(1.11.0 은 2.2.20). 하한을 올릴 때만 올린다.
+coroutines = "1.10.2"
 # csms 전용. ocpp-core / swap-domain 은 Spring 을 모른다 (빌드 검사로 강제한다)
-spring-boot = "3.4.1"
+spring-boot = "3.5.16"
 spring-dependency-management = "1.1.7"
 # Maven Central Portal 배포. Sonatype 공식 Gradle 플러그인이 아직 없어 커뮤니티 표준을 쓴다.
-# ⚠️ 0.34.0 이 **Kotlin 2.1.x 를 지원하는 마지막 판**이다 (0.35.0 부터 KGP 2.2.0 을 요구한다).
+# ⚠️ 0.35.0 부터 KGP 2.2.0 이상을 요구한다 — Kotlin 을 내리면 이 버전도 같이 내려야 한다.
 # Kotlin 을 올릴 때 이 버전도 같이 올린다 — 배포하려고 Kotlin 을 올리지는 않는다.
-maven-publish = "0.34.0"
+maven-publish = "0.37.0"
 # API 문서. javadoc jar 를 채운다 — 좌표로 받은 소비자가 문서를 보는 다른 경로가 없다.
-dokka = "2.0.0"
+dokka = "2.3.1"
 # 콘솔 화면의 빌드 체인. **Node 를 이 플러그인이 직접 내려받는다** — README 가 약속한
 # "JDK 17 과 git 뿐"을 지키기 위해서다. Gradle 배포판을 래퍼가 받아오는 것과 같은 방식이다.
 node-gradle = "7.1.0"
 # 화면 빌드에 쓰는 Node. LTS 에 고정한다 — 산출물이 기계마다 달라지지 않게.
 # vite 7 이 요구하는 하한이 22.12 다(`^20.19.0 || >=22.12.0`) — 그 아래로 내리면 빌드가 선다.
-nodejs = "22.23.2"
+nodejs = "22.24.0"
 
 [libraries]
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }
