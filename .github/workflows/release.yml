@@ -40,16 +40,16 @@ jobs:
 
     steps:
       # 직전 태그와 비교해야 하므로 얕은 체크아웃으로는 안 된다.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
       # ★ 태그와 gradle.properties 의 version 이 갈리면 여기서 멈춘다.
       #   갈린 채로 올리면 `v0.2.0` 태그가 0.1.0 을 배포하고, Central 은 되돌릴 수 없다.
@@ -133,7 +133,7 @@ jobs:
 
       - name: GitHub Release 에 붙인다
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: build/distributions/swapve-*.zip
           fail_on_unmatched_files: true
