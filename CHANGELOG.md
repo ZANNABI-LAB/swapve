@@ -11,6 +11,8 @@ repository.
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-12-10
+
 **Breaking.** `ocpp-core`'s public API moves from Jackson 2 to Jackson 3, and the Kotlin floor
 rises from 2.1 to 2.2. Both break callers, so they land together in one minor. `0.4.x` stays the
 line for Jackson 2 and Kotlin 2.1.
@@ -269,7 +271,8 @@ resolution from Central by a consumer project — deliberately kept as a record 
 <sub>`0.0.1` and `0.1.0` link to the commit that set the version rather than to a tag: both were
 uploaded to Central without a git tag ever being created. Tagging starts at `v0.2.0`.</sub>
 
-[Unreleased]: https://github.com/ZANNABI-LAB/swapve/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/ZANNABI-LAB/swapve/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/ZANNABI-LAB/swapve/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/ZANNABI-LAB/swapve/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/ZANNABI-LAB/swapve/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/ZANNABI-LAB/swapve/compare/v0.2.0...v0.3.0
