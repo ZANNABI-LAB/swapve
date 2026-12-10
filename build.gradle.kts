@@ -352,6 +352,9 @@ val checkReadmeTranslationsInSync = tasks.register("checkReadmeTranslationsInSyn
             links[file.name] = linkPattern.findAll(text)
                 .map { it.groupValues[1] }
                 .filterNot { it in readmeTranslations }
+                // 같은 쪽 안의 앵커(`#빠른-시작`)는 제목에서 만들어지므로 언어마다 다를 수밖에 없다.
+                // 대조할 것은 바깥을 가리키는 링크다.
+                .filterNot { it.startsWith("#") }
                 .toSet()
         }
 
