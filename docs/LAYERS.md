@@ -48,6 +48,7 @@ The boundaries are not comments — they are **checks that run in `./gradlew bui
 | `checkNoFrameworkImports` | `ocpp-core` | Imports of Spring · Netty · servlet · `java.net.http` · `javax/jakarta.websocket`, and **`Instant.now()` · `System.currentTimeMillis` · `System.nanoTime`** |
 | `checkNoExternalDependencies` | `swap-domain` | Any compile dependency beyond `kotlin-stdlib` (plus `org.jetbrains:annotations`) |
 | `checkNoForbiddenDependencies` | `station-sim` · `sim-console` | Dependencies outside the JDK (one per module) |
+| `checkStdoutAndDependencies` | `mcp-server` | Writes to stdout, which is the MCP protocol channel, and any dependency on `csms` |
 | `checkNoKotlinSources` | `java-compat` | Kotlin sources — it stops the Java-compatibility gate from quietly becoming meaningless ([§4](#4-can-you-use-it-from-java--measured)) |
 
 ---

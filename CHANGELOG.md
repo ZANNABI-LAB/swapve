@@ -11,6 +11,14 @@ repository.
 
 ## [Unreleased]
 
+### Added
+
+- An **MCP server** for AI coding tools (`mcp-server/`, stdio). Five tools: `list_actions`,
+  `get_schema` and `validate_payload` against the official schemas, `decode_frame` for one OCPP-J
+  frame, and `run_swap`, which points the station simulator at a running CSMS and returns every frame
+  of an S01, S02 or F6 exchange. Tagged releases attach it as `swapve-mcp-<version>.zip`. Not part of
+  the published libraries.
+
 ## [0.5.1] — 2026-12-10
 
 **No library changes.** `ocpp-core` and `swap-domain` are built from the same sources as `0.5.0`;

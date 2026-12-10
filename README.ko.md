@@ -255,12 +255,13 @@ swapve/
 ├─ csms/           제어 서버 — WebSocket · REST API · 지표
 ├─ station-sim/    스테이션 시뮬레이터 — 슬롯 · 배터리 · 결함 주입       (의존성 0)
 ├─ sim-console/    시뮬레이터 조종 콘솔 — 데모 화면 + 조종 API          (JDK 내장 HTTP)
+├─ mcp-server/     AI 코딩 도구용 MCP 서버 — 스키마 · 프레임 · run_swap   (stdio)
 ├─ java-compat/    Java 호환 게이트 — Java 에서 라이브러리 호출         (시험 전용)
 └─ examples/       실행 가능한 사용 예제, Kotlin 과 Java               (check 가 실행)
 ```
 
 라이브러리 모듈은 프레임워크를 모르고, 빌드가 그것을 검사합니다. 의존성은 한 방향
-`sim-console → station-sim → (ocpp-core, swap-domain)` 으로만 흐릅니다. `csms` 는 그 사슬 밖에
+`(sim-console, mcp-server) → station-sim → (ocpp-core, swap-domain)` 으로만 흐릅니다. `csms` 는 그 사슬 밖에
 있어서 스테이션을 조종할 수 없습니다.
 
 ## REST API
@@ -288,6 +289,17 @@ CSMS 는 `/` 에서 읽기 전용 운영 화면도 보여 줍니다. 아는 스�
 - 메시지 DTO 클래스가 없습니다 — `RequestBatterySwapRequest` 를 쓰는 도구는 추측하는 것입니다
 - Kotlin 은 `OcppSessions`, Java 는 `OcppSessionsAsync` 를 씁니다
 - `session.call` 은 봉인된 `OcppResult` 를 돌려주고, 던지지 않습니다
+
+AI 도구가 추측하는 대신 직접 확인하게 할 수도 있습니다 — `mcp-server/` 의 MCP 서버입니다. stdio 로
+말하고 도구 다섯을 내놓습니다. 공식 스키마 181개로 확인하는 `list_actions` · `get_schema` ·
+`validate_payload`, 오간 그대로의 OCPP-J 프레임 한 줄을 푸는 `decode_frame`, 그리고 돌고 있는 CSMS 에
+스테이션 시뮬레이터를 붙여 S01 · S02 · F6 교환의 모든 프레임을 돌려주는 `run_swap` 입니다. 0.5.1 다음
+릴리스부터 `swapve-mcp-<version>.zip` 이 함께 실리고, 그 전에는 `./gradlew :mcp-server:installDist` 로
+만듭니다. 그다음 실행 파일을 클라이언트에 등록합니다:
+
+```json
+{ "mcpServers": { "swapve": { "command": "/path/to/swapve-mcp-<version>/bin/swapve-mcp" } } }
+```
 
 KDoc 으로 만든 API 문서: [ocpp-core](https://javadoc.io/doc/io.github.zannabi-lab/ocpp-core)
 · [swap-domain](https://javadoc.io/doc/io.github.zannabi-lab/swap-domain) (javadoc.io).

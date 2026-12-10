@@ -261,12 +261,13 @@ swapve/
 ├─ csms/           the control server — WebSocket · REST API · metrics
 ├─ station-sim/    station simulator — slots · batteries · fault injection      (zero dependencies)
 ├─ sim-console/    simulator control console — demo screen + control API        (JDK's own HTTP)
+├─ mcp-server/     MCP server for AI coding tools — schemas · frames · run_swap  (stdio)
 ├─ java-compat/    Java interop gate — the library called from Java             (tests only)
 └─ examples/       runnable usage examples, Kotlin and Java                     (run by check)
 ```
 
 The library modules know nothing about frameworks, and the build checks that. Dependencies flow
-one way, `sim-console → station-sim → (ocpp-core, swap-domain)`; `csms` is not in that chain and can
+one way, `(sim-console, mcp-server) → station-sim → (ocpp-core, swap-domain)`; `csms` is not in that chain and can
 never drive a station.
 
 ## REST API
@@ -294,6 +295,17 @@ repository starts from [AGENTS.md](AGENTS.md). The three things code generators 
 - There are no message DTO classes — an assistant that writes `RequestBatterySwapRequest` is guessing
 - Kotlin uses `OcppSessions`, Java uses `OcppSessionsAsync`
 - `session.call` returns a sealed `OcppResult`; it does not throw
+
+An assistant can also check its work instead of guessing, through the MCP server in `mcp-server/`.
+It speaks stdio and offers five tools: `list_actions`, `get_schema` and `validate_payload` against the
+181 official schemas, `decode_frame` for one OCPP-J frame as it went over the wire, and `run_swap`,
+which points the station simulator at a running CSMS and returns every frame of an S01, S02 or F6
+exchange. Releases after 0.5.1 carry `swapve-mcp-<version>.zip`; until then build it with
+`./gradlew :mcp-server:installDist`. Then register the launcher with your client:
+
+```json
+{ "mcpServers": { "swapve": { "command": "/path/to/swapve-mcp-<version>/bin/swapve-mcp" } } }
+```
 
 API reference from the KDoc: [ocpp-core](https://javadoc.io/doc/io.github.zannabi-lab/ocpp-core)
 · [swap-domain](https://javadoc.io/doc/io.github.zannabi-lab/swap-domain) on javadoc.io.

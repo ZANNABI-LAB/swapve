@@ -40,6 +40,7 @@ These are `check*` tasks wired into `build`. When one fails, fix the cause; do n
 | `ocpp-core:checkNoFrameworkImports` | `ocpp-core` main code imports Spring, Netty, servlet or WebSocket/HTTP APIs, or reads the clock directly (inject a `Clock`) |
 | `swap-domain:checkNoExternalDependencies` | `swap-domain` gains a dependency outside its allowlist |
 | `station-sim` / `sim-console:checkNoForbiddenDependencies` | a dependency outside the allowlist appears on the compile classpath |
+| `mcp-server:checkStdoutAndDependencies` | `mcp-server` main code writes to stdout (it is the MCP protocol channel) or the module depends on `csms` |
 | `csms:checkNoExternalAssets` | an HTML page in `csms` links any external URL — it must load without a network |
 | `java-compat:checkNoKotlinSources` | a Kotlin file lands in the Java interop module |
 | `checkReadmeTranslationsInSync` | `README.md` and `README.ko.md` differ in section count, Maven coordinates or link targets |
@@ -49,7 +50,7 @@ These are `check*` tasks wired into `build`. When one fails, fix the cause; do n
 
 ## Rules
 
-- **Dependencies flow one way**: `sim-console → station-sim → (ocpp-core, swap-domain)`. `csms` is
+- **Dependencies flow one way**: `(sim-console, mcp-server) → station-sim → (ocpp-core, swap-domain)`. `csms` is
   not in that chain and must never gain a dependency that lets it drive a station.
 - **No message DTO classes.** Payloads are Jackson 3 `JsonNode`, validated against the 181 official
   schemas in `ocpp-core`. Do not generate classes from the schemas.
