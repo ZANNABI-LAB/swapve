@@ -9,6 +9,16 @@ This project follows [Semantic Versioning](https://semver.org/). While the major
 deliberate: the shape of these types has not yet been tested against a consumer other than this
 repository.
 
+## [Unreleased]
+
+### Changed
+
+- **`json-schema-validator` `1.5.9` → `2.0.8`** in `ocpp-core`. Validation results are unchanged
+  byte for byte — verdict, error code, `errorDescription` and every `SchemaViolation` — across
+  12,757 payloads generated from all 181 schemas (required keys removed, wrong types,
+  out-of-enum values, length and range breaches, unknown keys). The 3.x line moves to Jackson 3,
+  which `ocpp-core`'s Jackson 2 API cannot follow without changing yours, so it is held back.
+
 ## [0.4.0] — 2026-12-10
 
 No API changes. This release moves the dependencies forward and pins the Kotlin floor so that

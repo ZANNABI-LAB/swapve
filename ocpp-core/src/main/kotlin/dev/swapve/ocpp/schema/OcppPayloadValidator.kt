@@ -1,10 +1,12 @@
 package dev.swapve.ocpp.schema
 
 import com.fasterxml.jackson.databind.JsonNode
-import com.networknt.schema.JsonSchema
-import com.networknt.schema.JsonSchemaFactory
-import com.networknt.schema.SpecVersion
-import com.networknt.schema.ValidationMessage
+import com.networknt.schema.Schema
+import com.networknt.schema.SchemaRegistry
+import com.networknt.schema.SchemaRegistryConfig
+import com.networknt.schema.SpecificationVersion
+import com.networknt.schema.path.PathType
+import com.networknt.schema.Error as SchemaError
 import dev.swapve.ocpp.rpc.OcppFrame
 import dev.swapve.ocpp.rpc.OcppFrameCodec
 import dev.swapve.ocpp.rpc.RpcErrorCode
@@ -15,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap
  * to answer with when they fail (Part 4 §4.1.6, §4.2.4, §4.3).
  *
  * Schemas are read only as documents from the classpath — never transcribed into code
- * (CC BY-ND 4.0 forbids derivatives). Compiled [JsonSchema] instances are
+ * (CC BY-ND 4.0 forbids derivatives). Compiled [Schema] instances are
  * cached by name, so each schema is parsed once.
  *
  * No I/O, no session state. **It does not send the CALLERROR** — it judges and decides policy,
@@ -26,8 +28,12 @@ import java.util.concurrent.ConcurrentHashMap
  */
 class OcppPayloadValidator {
 
-    private val factory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V6)
-    private val compiled = ConcurrentHashMap<String, JsonSchema>()
+    // LEGACY keeps instancePath as `$.batteryData[0].soC` — the form 1.x gave and SchemaViolation
+    // documents. 2.x defaults to JSON Pointer (`/batteryData/0/soC`).
+    private val registry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_6) {
+        it.schemaRegistryConfig(SchemaRegistryConfig.builder().pathType(PathType.LEGACY).build())
+    }
+    private val compiled = ConcurrentHashMap<String, Schema>()
 
     /**
      * Validates a `CALL` payload. [action] is the frame's action, without a suffix
@@ -106,20 +112,21 @@ class OcppPayloadValidator {
     }
 
     /** Compiles and caches the schema if the name is on the classpath, `null` otherwise. */
-    private fun schemaOf(name: String): JsonSchema? {
+    private fun schemaOf(name: String): Schema? {
         compiled[name]?.let { return it }
         // Unknown names are deliberately not remembered. The name comes off the wire, so a
         // cache of the misses would grow with whatever a peer chooses to send; [OcppSchemas]
         // answers this in constant time, which is what makes remembering unnecessary.
         if (!OcppSchemas.contains(name)) return null
-        return compiled.computeIfAbsent(name) { factory.getSchema(OcppSchemas.read(it)) }
+        return compiled.computeIfAbsent(name) { registry.getSchema(OcppSchemas.read(it)) }
     }
 
-    private fun ValidationMessage.toViolation(schemaName: String) = SchemaViolation(
+    private fun SchemaError.toViolation(schemaName: String) = SchemaViolation(
         schemaName = schemaName,
         instancePath = instanceLocation.toString(),
-        keyword = keywordOf(evaluationPath.toString()),
-        message = message,
+        keyword = keyword,
+        // 1.x put the location in front of the message; keep it so CALLERROR text does not move.
+        message = "$instanceLocation: $message",
     )
 
     companion object {
@@ -143,15 +150,6 @@ class OcppPayloadValidator {
 
         private val VIOLATION_ORDER: Comparator<SchemaViolation> =
             compareBy({ SchemaViolation.severityOf(it.errorCode) }, { it.instancePath }, { it.keyword }, { it.message })
-
-        /**
-         * The last token of the validator's evaluationPath is the keyword that was violated.
-         *
-         * `$.properties.batteryData.items.$ref.properties.soC.type` → `type`,
-         * `$.required` → `required`
-         */
-        private fun keywordOf(evaluationPath: String): String =
-            evaluationPath.substringAfterLast('.').ifBlank { evaluationPath }
 
         /**
          * `errorDescription` is at most 255 characters (Part 4 §4.2.3 Table 7).
