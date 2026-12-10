@@ -297,6 +297,20 @@ battery swap **via a smartphone app, e.g. by scanning a QR code**"*. 즉
 전문과 설계 근거(배터리 부족은 왜 5xx 가 아니라 200 인가, 지표에 왜 Micrometer 를 쓰지
 않았는가)는 **[docs/API.md](docs/API.md)** 에 있습니다.
 
+## AI 코딩 도구에게
+
+이 라이브러리로 코드를 쓰는 AI 도구의 입구는 **[llms.txt](llms.txt)** 입니다 — 문서 목차와,
+코드 생성기가 여기서 자주 틀리는 몇 가지를 짧게 모았습니다. 가장 중요한 셋은 이렇습니다.
+
+- **메시지 DTO 클래스가 없습니다.** 페이로드는 Jackson `JsonNode` 이고, 공식 스키마 대조는
+  `OcppPayloadValidator` 가 합니다. `RequestBatterySwapRequest` 같은 클래스를 지어내면 추측입니다
+- **Kotlin 은 `OcppSessions`, Java 는 `OcppSessionsAsync`** — 한쪽은 `suspend`, 다른 쪽은
+  `CompletableFuture` 입니다
+- **`session.call` 은 봉인된 `OcppResult` 를 돌려줍니다.** 프로토콜 결과로 예외를 던지지 않습니다
+
+KDoc 으로 만든 API 문서: javadoc.io 의 [ocpp-core](https://javadoc.io/doc/io.github.zannabi-lab/ocpp-core)
+· [swap-domain](https://javadoc.io/doc/io.github.zannabi-lab/swap-domain).
+
 ## 문서
 
 | 문서 | 내용 |
