@@ -47,16 +47,27 @@ async function pages(path, max = 5) {
 const daysSince = (iso) => (iso ? Math.floor((Date.now() - Date.parse(iso)) / 86_400_000) : null);
 const repo = `/repos/${repoSlug}`;
 
+// ⚠️ 트래픽이 실패해도 나머지는 모은다. 토큰은 만료되고(최대 1년) 권한은 바뀐다 —
+// 그날 하루치 트래픽 때문에 스타 · CI · 참여 지표까지 끊기면 잃는 것이 더 크다.
+// 실패는 Actions 경고로 남기고 요약에도 적는다. 조용히 비어 있으면 아무도 모른다.
+let trafficError = null;
+
 async function collectTraffic() {
   const token = process.env.TRAFFIC_TOKEN;
   if (!token) return null;
-  const [views, clones, referrers, paths] = await Promise.all([
-    gh(`${repo}/traffic/views`, token),
-    gh(`${repo}/traffic/clones`, token),
-    gh(`${repo}/traffic/popular/referrers`, token),
-    gh(`${repo}/traffic/popular/paths`, token),
-  ]);
-  return { views, clones, referrers, paths };
+  try {
+    const [views, clones, referrers, paths] = await Promise.all([
+      gh(`${repo}/traffic/views`, token),
+      gh(`${repo}/traffic/clones`, token),
+      gh(`${repo}/traffic/popular/referrers`, token),
+      gh(`${repo}/traffic/popular/paths`, token),
+    ]);
+    return { views, clones, referrers, paths };
+  } catch (e) {
+    trafficError = e.message;
+    console.log(`::warning::트래픽 수집 실패 — METRICS_TOKEN 의 만료 · 권한을 확인한다 (${e.message})`);
+    return null;
+  }
 }
 
 async function main() {
@@ -175,6 +186,7 @@ ${row('Days since last release', 'health.daysSinceLastRelease')}
 ${row('CI success rate (last 30)', 'health.ciSuccessRate30')}
 ${row('Open Dependabot PRs', 'health.openDependabotPrs')}
 
+${trafficError ? `> ⚠️ **트래픽 수집 실패** — \`METRICS_TOKEN\` 의 만료 · 권한을 확인한다 (${trafficError})\n` : ''}
 Maven Central 다운로드는 API 가 없어 여기 없다 — Central Portal 의 통계 화면에서 본다.
 일별 원자료: \`traffic-views.csv\` · \`traffic-clones.csv\` · \`referrers.csv\` · \`snapshots/\`
 `;
