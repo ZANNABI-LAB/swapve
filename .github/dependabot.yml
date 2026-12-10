@@ -2,6 +2,9 @@
 # 초록이 아닌 갱신 PR 은 그대로 둔다.
 #
 # 한 달에 한 번이다. 0.x 라이브러리에 매주 오는 PR 은 읽히지 않고 쌓인다.
+#
+# 묶음에는 minor · patch 만 담는다. 메이저는 하나씩 따로 온다 — 첫 실행에서 UI 묶음이
+# 메이저 다섯을 한 PR 에 담아 깨졌고, 무엇 때문인지 가를 수 없었다(#3).
 
 version: 2
 updates:
@@ -10,22 +13,31 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
+    ignore:
+      # ⚠️ 공개 모듈의 Kotlin 하한(2.1)을 지킨다. 1.11.0 부터 stdlib 2.2.20 을 요구하고,
+      # `ocpp-core` 가 api 로 내보내므로 소비자에게 전이된다(gradle/libs.versions.toml).
+      - dependency-name: "org.jetbrains.kotlinx:kotlinx-coroutines-*"
+        versions: [">= 1.11.0"]
     groups:
-      # ⚠️ maven-publish 0.34.0 이 Kotlin 2.1.x 를 지원하는 마지막 판이다
+      # ⚠️ maven-publish 와 Dokka 는 지원하는 Kotlin 판이 정해져 있다
       # (gradle/libs.versions.toml). 따로 올리면 둘 중 하나가 빌드를 세운다.
       kotlin:
+        update-types: [minor, patch]
         patterns:
           - "org.jetbrains.kotlin*"
           - "com.vanniktech.maven.publish"
           - "org.jetbrains.dokka*"
       spring:
+        update-types: [minor, patch]
         patterns:
           - "org.springframework*"
           - "io.spring.dependency-management"
       jackson:
+        update-types: [minor, patch]
         patterns:
           - "com.fasterxml.jackson*"
       test:
+        update-types: [minor, patch]
         patterns:
           - "org.junit*"
 
@@ -36,6 +48,7 @@ updates:
     open-pull-requests-limit: 3
     groups:
       ui:
+        update-types: [minor, patch]
         patterns:
           - "*"
 
@@ -45,5 +58,6 @@ updates:
       interval: monthly
     groups:
       actions:
+        update-types: [minor, patch]
         patterns:
           - "*"
