@@ -1,10 +1,13 @@
 package dev.swapve.mcp
 
 import dev.swapve.ocpp.rpc.DecodeOutcome
+import dev.swapve.ocpp.rpc.MessageType
 import dev.swapve.ocpp.rpc.OcppFrame
 import dev.swapve.ocpp.rpc.OcppFrameCodec
 import dev.swapve.ocpp.schema.OcppPayloadValidator
 import dev.swapve.ocpp.schema.PayloadValidation
+import dev.swapve.ocpp.session.MessageDirection
+import dev.swapve.ocpp.session.OcppEventRecord
 import dev.swapve.station.CallFailed
 import dev.swapve.station.SimulatedFault
 import dev.swapve.station.StationScenario
@@ -105,8 +108,11 @@ class SwapveTools(
     /**
      * 스테이션 시뮬레이터를 [csmsUrl] 에 붙여 [scenario] 를 끝까지 돌린다.
      *
-     * 상대 탓의 실패도 결과다 — 던지지 않고 `passed: false` 와 사유로 돌려준다. 오간 프레임은
-     * 원문 그대로 전부 싣는다. 무엇이 틀렸는지는 대개 거기에 있다.
+     * 상대 탓의 실패도 결과다 — 던지지 않고 `passed: false` 와 사유로 돌려준다.
+     *
+     * 오간 프레임 원문은 실패했을 때와 [includeFrames] 일 때만 싣는다. 무엇이 틀렸는지는 대개 거기에
+     * 있지만, 통과한 교환 한 번의 원문은 수만 자라 AI 도구의 맥락을 그만큼 차지한다 — 실제 클라이언트로
+     * 써 보고 나서 정한 기본값이다. 대신 누가 어떤 CALL 을 보냈는지는 늘 `exchange` 로 요약한다.
      */
     suspend fun runSwap(
         csmsUrl: String,
@@ -114,6 +120,7 @@ class SwapveTools(
         stationId: String?,
         password: String?,
         timeout: Duration,
+        includeFrames: Boolean = false,
     ): ObjectNode {
         val options = buildMap {
             put("csms-url", csmsUrl)
@@ -147,8 +154,10 @@ class SwapveTools(
             result.putArray("unsupportedActions").apply { simulator.unsupportedActions.forEach { add(it) } }
             result.putArray("log").apply { log.forEach { add(it) } }
             result.put("frameCount", simulator.eventLog.size())
-            result.putArray("frames").apply {
-                simulator.eventLog.all().forEach { record ->
+            val records = simulator.eventLog.all()
+            result.putArray("exchange").apply { records.mapNotNull(::summarize).forEach { add(it) } }
+            if (includeFrames || !result["passed"].asBoolean()) result.putArray("frames").apply {
+                records.forEach { record ->
                     addObject().apply {
                         put("seq", record.seq)
                         put("direction", record.direction.name)
@@ -160,6 +169,20 @@ class SwapveTools(
             }
         }
         return result
+    }
+
+    /**
+     * 프레임 하나를 한 줄로 — CALL 과 오류만 남긴다. 성공한 CALLRESULT 는 앞의 CALL 에 딸린 것이라
+     * 따로 적으면 줄 수만 두 배가 된다.
+     */
+    private fun summarize(record: OcppEventRecord): String? {
+        val frame = parseOrText(record.payload)
+        val from = if (record.direction == MessageDirection.OUTBOUND) "station → CSMS" else "CSMS → station"
+        return when (frame[0]?.asInt()) {
+            MessageType.CALL.number, MessageType.SEND.number -> "$from: ${record.action ?: frame[2]?.asString()}"
+            MessageType.CALL_ERROR.number, MessageType.CALL_RESULT_ERROR.number -> "$from: ${frame[2]?.asString()} answering ${record.action ?: record.messageId}"
+            else -> null
+        }
     }
 
     fun render(node: JsonNode): String = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(node)
@@ -238,6 +261,7 @@ class SwapveTools(
 
     private companion object {
         const val SCHEMA_ROOT = "dev/swapve/ocpp/schemas"
+
         const val REQUEST = "Request"
         const val RESPONSE = "Response"
     }

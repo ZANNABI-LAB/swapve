@@ -77,5 +77,7 @@ class SwapveToolsTest {
         assertFalse(result["passed"].asBoolean())
         assertTrue(result["reason"].asString().startsWith("could not talk to the CSMS"))
         assertEquals(0, result["frameCount"].asInt())
+        // 실패한 실행은 프레임 원문을 싣는다 — 무엇이 틀렸는지는 대개 거기에 있다.
+        assertTrue(result.has("frames"))
     }
 }
