@@ -303,6 +303,31 @@ tasks.register<Zip>("stationSimBundle") {
 }
 
 /**
+ * ★ **AI 도구가 부르는 MCP 서버만 담은 배포물.**
+ *
+ * ```
+ * ./gradlew mcpBundle     # build/distributions/swapve-mcp-<version>.zip
+ * ```
+ *
+ * 압축을 풀고 `bin/swapve-mcp` 를 MCP 클라이언트 설정에 적으면 끝이다. 스테이션 시뮬레이터 zip 과
+ * 따로 두는 것은 받는 사람이 다르기 때문이다 — 하나는 사람이 터미널에서, 하나는 AI 도구가 부른다.
+ */
+tasks.register<Zip>("mcpBundle") {
+    group = "distribution"
+    description = "MCP 서버만 담은 배포물 — AI 코딩 도구에 붙이는 사람용"
+
+    archiveBaseName.set("swapve-mcp")
+    archiveVersion.set(version.toString())
+    destinationDirectory.set(layout.buildDirectory.dir("distributions"))
+
+    into("swapve-mcp-$version") {
+        from(project(":mcp-server").tasks.named("installDist"))
+        from(layout.projectDirectory.file("LICENSE"))
+        from(layout.projectDirectory.file("NOTICE"))
+    }
+}
+
+/**
  * ★ **두 벌의 README 가 조용히 갈리지 않게 대조한다** (`README.md` ↔ `README.ko.md`).
  *
  * ```

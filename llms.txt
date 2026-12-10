@@ -18,6 +18,7 @@ Things a code generator gets wrong about this library:
 - **`swap-domain` is for Kotlin consumers.** Its identifiers are `value class`es, which Java sees as mangled `constructor-impl` names.
 - **`ocpp-core` prints three SLF4J warnings on first use** because it bundles no logging binding. Add `slf4j-simple`, `logback-classic`, or `slf4j-nop`.
 - **`csms` is a reference implementation, not a production server.** It is not on Maven Central.
+- **You can check instead of guessing.** The MCP server in `mcp-server/` (stdio; `swapve-mcp-<version>.zip` on releases after 0.5.1) validates payloads and decodes frames against the official schemas, and `run_swap` runs the station simulator against a CSMS and returns every frame exchanged.
 
 ## Docs
 

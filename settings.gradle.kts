@@ -10,4 +10,6 @@ include(
     "java-compat",
     // 읽고 복사하라고 둔 실행 가능한 예제. check 가 컴파일하고 실행한다
     "examples",
+    // AI 도구가 부르는 MCP 서버 — 스키마 검증 · 프레임 해석 · 시뮬레이터 실행을 도구로 내놓는다
+    "mcp-server",
 )
