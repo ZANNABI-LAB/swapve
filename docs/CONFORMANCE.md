@@ -182,6 +182,19 @@ our CALLERROR frames for actions the simulator does not implement. Our own `Conn
 `AvailabilityState` and `ISO14443` values came back out of their logs, applied. That is the first
 evidence for those strings that is not a comment we wrote.
 
+Getting that far took three fixes on our side, all in the simulator and none in the published
+modules:
+
+- **It offered one subprotocol.** The station asked for `ocpp2.1` only, so a 2.0.1 server had nothing
+  to choose and the handshake ended there. It now offers `ocpp2.1`, then `ocpp2.0.1`, and lets the
+  server pick.
+- **It stopped at the first message a peer did not implement.** The first peer answered
+  `SecurityEventNotification` with `NotSupported`, and the whole run died before `Authorize`. An
+  unimplemented notification is now recorded (`unsupportedActions`) and the run carries on.
+- **Its CALLERROR descriptions were Korean.** `errorDescription` is not a screen string; it travels to
+  the peer, and a Korean sentence turned up in someone else's server log. Everything sent on the wire
+  is now English, and `WireLanguageAuditTest` keeps it that way.
+
 Three things were attempted in those runs and did not complete, and the reason differs in each
 case. **All three were later opened against a third peer** — see the section after this one.
 
