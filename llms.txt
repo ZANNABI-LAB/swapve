@@ -2,7 +2,7 @@
 
 > OCPP 2.1 Battery Swap (Block S, IEC 63584-210) library and test tooling for the JVM. Two modules are published to Maven Central: `ocpp-core` (OCPP-J framing, validation against the 181 official OCA JSON schemas, a session layer) and `swap-domain` (swap state machine, slot model, invariants; no I/O, no dependencies). The repository also holds a station simulator, a browser control console, and a reference CSMS that are not published as libraries. Kotlin; callable from Java.
 
-Coordinates: `io.github.zannabi-lab:ocpp-core:0.5.1` · `io.github.zannabi-lab:swap-domain:0.5.1`. Packages: `dev.swapve.ocpp.*`, `dev.swapve.swap.*`.
+Coordinates: `io.github.zannabi-lab:ocpp-core:0.5.2` · `io.github.zannabi-lab:swap-domain:0.5.2`. Packages: `dev.swapve.ocpp.*`, `dev.swapve.swap.*`.
 
 Every document and example below, concatenated into one file: [llms-full.txt](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/llms-full.txt).
 
@@ -18,7 +18,7 @@ Things a code generator gets wrong about this library:
 - **`swap-domain` is for Kotlin consumers.** Its identifiers are `value class`es, which Java sees as mangled `constructor-impl` names.
 - **`ocpp-core` prints three SLF4J warnings on first use** because it bundles no logging binding. Add `slf4j-simple`, `logback-classic`, or `slf4j-nop`.
 - **`csms` is a reference implementation, not a production server.** It is not on Maven Central.
-- **You can check instead of guessing.** The MCP server in `mcp-server/` (stdio; `swapve-mcp-<version>.zip` on releases after 0.5.1) validates payloads and decodes frames against the official schemas, and `run_swap` runs the station simulator against a CSMS and returns every frame exchanged.
+- **You can check instead of guessing.** The MCP server in `mcp-server/` (stdio; `swapve-mcp-<version>.zip` on every release from 0.5.2) validates payloads and decodes frames against the official schemas, and `run_swap` runs the station simulator against a CSMS and summarizes the exchange, with every raw frame when it fails.
 
 ## Docs
 

@@ -37,8 +37,8 @@
 
 ```kotlin
 dependencies {
-    implementation("io.github.zannabi-lab:ocpp-core:0.5.1")   // 코덱 · 스키마 검증 · 세션
-    implementation("io.github.zannabi-lab:swap-domain:0.5.1") // 교환 상태머신, 의존성 0
+    implementation("io.github.zannabi-lab:ocpp-core:0.5.2")   // 코덱 · 스키마 검증 · 세션
+    implementation("io.github.zannabi-lab:swap-domain:0.5.2") // 교환 상태머신, 의존성 0
 }
 ```
 
@@ -124,7 +124,7 @@ unzip swapve-station-sim-<version>.zip && cd swapve-station-sim-<version>
 JDK 17 만 있으면 됩니다.
 
 ```bash
-unzip swapve-0.5.1.zip && cd swapve-0.5.1
+unzip swapve-0.5.2.zip && cd swapve-0.5.2
 java -jar csms/csms.jar --csms.security.profile=NONE --csms.api.security.enabled=false   # 터미널 A
 ./station-sim/bin/station-sim --station-id CS001       # 터미널 B — 교환 1건을 완주하고 끝난다
 ./sim-console/bin/sim-console                          # 선택 — 브라우저에서 조종한다
@@ -293,9 +293,9 @@ CSMS 는 `/` 에서 읽기 전용 운영 화면도 보여 줍니다. 아는 스�
 AI 도구가 추측하는 대신 직접 확인하게 할 수도 있습니다 — `mcp-server/` 의 MCP 서버입니다. stdio 로
 말하고 도구 다섯을 내놓습니다. 공식 스키마 181개로 확인하는 `list_actions` · `get_schema` ·
 `validate_payload`, 오간 그대로의 OCPP-J 프레임 한 줄을 푸는 `decode_frame`, 그리고 돌고 있는 CSMS 에
-스테이션 시뮬레이터를 붙여 S01 · S02 · F6 교환의 모든 프레임을 돌려주는 `run_swap` 입니다. 0.5.1 다음
-릴리스부터 `swapve-mcp-<version>.zip` 이 함께 실리고, 그 전에는 `./gradlew :mcp-server:installDist` 로
-만듭니다. 그다음 실행 파일을 클라이언트에 등록합니다:
+스테이션 시뮬레이터를 붙여 S01 · S02 · F6 교환을 돌리고 요약해 주는 `run_swap` 입니다 — 실패하면 프레임
+원문을 전부 싣습니다. 0.5.2 부터 릴리스마다 `swapve-mcp-<version>.zip`(약 16MB, JDK 17)이 붙습니다.
+압축을 풀고 실행 파일을 클라이언트에 등록합니다:
 
 ```json
 { "mcpServers": { "swapve": { "command": "/path/to/swapve-mcp-<version>/bin/swapve-mcp" } } }
