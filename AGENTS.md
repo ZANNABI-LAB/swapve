@@ -70,7 +70,7 @@ These are `check*` tasks wired into `build`. When one fails, fix the cause; do n
 ## Releases
 
 Tagging `v<version>` on `main` runs [release.yml](.github/workflows/release.yml), which uploads to
-Maven Central (skipped when `ocpp-core` and `swap-domain` are unchanged since the previous tag) and
+Maven Central (in practice on every tag: the version bump counts as a change to the published jars) and
 attaches the `swapve-*.zip` bundles to the GitHub Release; a maintainer then presses Publish in the
 Central Portal. Uploaded versions cannot be
 deleted. Procedure and rehearsal: [docs/PUBLISHING.md](docs/PUBLISHING.md). Do not tag, publish or

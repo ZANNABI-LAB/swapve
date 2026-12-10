@@ -17,7 +17,7 @@ the root `build.gradle.kts`.
 ## Status
 
 **The namespace `io.github.zannabi-lab` is registered. Releases from `0.0.1` (2026-08-21) through
-`0.5.0` (2026-12-10) are on Central.**
+`0.5.1` (2026-12-10) are on Central.**
 
 > How the namespace was obtained is worth recording. Central does **not** register organization
 > namespaces automatically — the Portal only grants `io.github.<username>` for the GitHub username
@@ -168,9 +168,10 @@ rm -rf ~/.m2/repository/io/github/zannabi-lab
 
 1. fails unless the tag and `version` match;
 2. runs the L1–L3 gates again;
-3. uploads to Central — **only if `ocpp-core` or `swap-domain` changed since the previous tag**. A
-   release that only improves the tools skips the upload and says so in the run summary; the
-   `force_publish` input of a manual run overrides that;
+3. uploads to Central. It is built to skip the upload when nothing that goes into the published jars
+   changed since the previous tag, but `gradle.properties` is on that list and the version bump
+   touches it — so **in practice every tag uploads**. `0.5.1` went out that way: the same library
+   sources as `0.5.0`, published so the coordinates and the tools stay on one version;
 4. builds `swapve-<version>.zip` and `swapve-station-sim-<version>.zip` and attaches both to the
    GitHub Release.
 
