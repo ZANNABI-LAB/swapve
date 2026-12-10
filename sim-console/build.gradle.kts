@@ -107,7 +107,7 @@ val forbiddenAssetPatterns = mapOf(
     """["'](?:https?:)?//cdn\.""" to "CDN 을 링크하지 않는다 — 네트워크 없이도 떠야 한다",
 )
 
-val checkNoForbiddenDependencies by tasks.registering {
+val checkNoForbiddenDependencies = tasks.register("checkNoForbiddenDependencies") {
     // 산출물을 훑는 검사이므로 **그것을 만드는 태스크에 의존해야 한다.** 걸지 않으면
     // `build` 안에서 순서가 어긋나 "훑을 산출물이 없다"로 빨개진다 — 실제로 걸렸다.
     dependsOn("viteBuild")
@@ -189,7 +189,7 @@ node {
  * 입출력을 명시해 Gradle 이 최신성을 판단하게 한다 — 화면을 안 건드린 빌드에서 npm 이
  * 매번 도는 것은 순비용이다.
  */
-val viteBuild by tasks.registering(com.github.gradle.node.npm.task.NpmTask::class) {
+val viteBuild = tasks.register<com.github.gradle.node.npm.task.NpmTask>("viteBuild") {
     group = "build"
     description = "콘솔 화면(React)을 정적 HTML 한 장으로 굽는다"
 
@@ -215,7 +215,7 @@ tasks.named<ProcessResources>("processResources") {
 }
 
 /** 화면 시험(Vitest)도 `check` 에 매단다 — **게이트를 늘리지 않는다.** */
-val viteTest by tasks.registering(com.github.gradle.node.npm.task.NpmTask::class) {
+val viteTest = tasks.register<com.github.gradle.node.npm.task.NpmTask>("viteTest") {
     group = "verification"
     description = "콘솔 화면의 컴포넌트·로직 시험 (Vitest)"
 

@@ -15,7 +15,7 @@ val allowedCompileDependencies = setOf(
     "org.jetbrains:annotations",
 )
 
-val checkNoExternalDependencies by tasks.registering {
+val checkNoExternalDependencies = tasks.register("checkNoExternalDependencies") {
     val compileClasspath = configurations.named("compileClasspath")
     val allowed = allowedCompileDependencies
 
