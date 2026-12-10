@@ -94,6 +94,12 @@ Java 소비자는 같은 것을 `OcppSessionsAsync` 로 씁니다. **Kotlin 소�
 `swap-domain` 하나**입니다 — 식별자가 `value class` 라 Java 에서는 `constructor-impl` 형태로
 맹글링돼 보입니다. → [docs/LAYERS.md](docs/LAYERS.md) §4
 
+**실행되는 예제는 [examples/](examples/) 에 있습니다** — CSMS 와 스테이션이 메모리 파이프로 주고받는
+[Kotlin](examples/src/main/kotlin/dev/swapve/examples/SessionExample.kt) 과
+[Java](examples/src/main/java/dev/swapve/examples/JavaSessionExample.java) 예제, 그리고
+[교환 상태머신](examples/src/main/kotlin/dev/swapve/examples/SwapDomainExample.kt) 예제입니다.
+빌드가 컴파일하고 실행하므로 API 보다 낡을 수 없습니다: `./gradlew :examples:runExamples`.
+
 ## 빠른 시작
 
 태그가 붙은 릴리스마다 **`swapve-<버전>.zip`** 이 함께 올라갑니다. CSMS·시뮬레이터·콘솔이
@@ -267,7 +273,8 @@ swapve/
 ├─ csms/           관제 서버 — WebSocket · REST API · 지표
 ├─ station-sim/    스테이션 시뮬레이터 — 슬롯 · 배터리 · 장애 주입      (의존성 0)
 ├─ sim-console/    시뮬레이터 제어 콘솔 — 데모용 화면 + 제어 API      (JDK 내장 HTTP)
-└─ java-compat/    Java 호환 게이트 — 라이브러리를 Java 로 호출          (시험만)
+├─ java-compat/    Java 호환 게이트 — 라이브러리를 Java 로 호출          (시험만)
+└─ examples/       실행되는 사용 예제, Kotlin · Java                    (check 가 실행)
 ```
 
 `ocpp-core` 와 `swap-domain` 은 프레임워크를 모릅니다. **그 경계는 주석이 아니라 빌드

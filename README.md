@@ -95,6 +95,12 @@ caller writes the same thing through `OcppSessionsAsync`; `swap-domain` is the o
 for Kotlin consumers only, because its identifiers are `value class`es that Java sees as mangled
 `constructor-impl` names. → [docs/LAYERS.md](docs/LAYERS.md) §4
 
+**Runnable versions live in [examples/](examples/)** — a CSMS and a station talking over an
+in-memory pipe, in [Kotlin](examples/src/main/kotlin/dev/swapve/examples/SessionExample.kt) and
+[Java](examples/src/main/java/dev/swapve/examples/JavaSessionExample.java), and the
+[swap state machine](examples/src/main/kotlin/dev/swapve/examples/SwapDomainExample.kt). The build
+compiles and runs them, so they cannot fall behind the API: `./gradlew :examples:runExamples`.
+
 ## Quick start
 
 Every tagged release carries a **`swapve-<version>.zip`** with the CSMS, the station simulator and
@@ -273,7 +279,8 @@ swapve/
 ├─ csms/           the control server — WebSocket · REST API · metrics
 ├─ station-sim/    station simulator — slots · batteries · fault injection      (zero dependencies)
 ├─ sim-console/    simulator control console — demo screen + control API        (JDK's own HTTP)
-└─ java-compat/    Java interop gate — the library called from Java             (tests only)
+├─ java-compat/    Java interop gate — the library called from Java             (tests only)
+└─ examples/       runnable usage examples, Kotlin and Java                     (run by check)
 ```
 
 `ocpp-core` and `swap-domain` know nothing about frameworks. **That boundary is a build check, not a
