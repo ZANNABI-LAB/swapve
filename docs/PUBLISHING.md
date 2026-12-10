@@ -187,4 +187,6 @@ release; the search index takes longer still.
 ## After a release
 
 - Replace the dependency coordinates in `README.md` and `README.ko.md`
+- Regenerate `llms-full.txt` with `./gradlew generateLlmsFull` — it carries the same coordinates, and
+  `checkLlmsFull` fails the build until it matches
 - Add the version to [`CHANGELOG.md`](../CHANGELOG.md)

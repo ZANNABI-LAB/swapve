@@ -324,6 +324,10 @@ matter most:
   `CompletableFuture` on the other
 - **`session.call` returns a sealed `OcppResult`; it does not throw** for protocol outcomes
 
+To load every document and example at once, use **[llms-full.txt](llms-full.txt)** — the files
+llms.txt links to, concatenated. An agent working *on* this repository should start from
+**[AGENTS.md](AGENTS.md)**: the gates, the build checks and the rules they enforce.
+
 API reference generated from the KDoc: [ocpp-core](https://javadoc.io/doc/io.github.zannabi-lab/ocpp-core)
 · [swap-domain](https://javadoc.io/doc/io.github.zannabi-lab/swap-domain) on javadoc.io.
 
