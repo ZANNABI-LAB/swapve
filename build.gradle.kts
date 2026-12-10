@@ -379,10 +379,58 @@ val checkReadmeTranslationsInSync by tasks.registering {
     }
 }
 
+/**
+ * ★ **AI 도구가 읽는 입구가 저장소와 갈리지 않게 대조한다** (`llms.txt`).
+ *
+ * AI 는 사람보다 문서를 더 문자 그대로 믿는다. 낡은 좌표나 사라진 문서를 가리키는
+ * `llms.txt` 는 없는 것보다 나쁘다 — 틀린 코드가 자신 있게 나온다.
+ *
+ * 대조하는 것은 셋이다 — 좌표의 버전, 저장소 안을 가리키는 링크가 실제 파일인지,
+ * `docs/` 의 문서가 빠짐없이 실렸는지. 문서를 하나 늘리고 여기 안 적으면 빨개진다.
+ */
+val checkLlmsTxt by tasks.registering {
+    group = "verification"
+    description = "llms.txt 의 Maven 좌표 버전 · 링크 대상 · docs/ 목록을 저장소와 대조한다"
+
+    val llms = layout.projectDirectory.file("llms.txt")
+    val docs = layout.projectDirectory.dir("docs").asFileTree.matching { include("*.md") }
+    val expectedVersion = version.toString()
+    val projectDir = layout.projectDirectory.asFile
+
+    inputs.file(llms)
+    inputs.files(docs)
+
+    doLast {
+        val text = llms.asFile.readText()
+        val repoPrefix = "https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/"
+
+        val coordinates = Regex("""io\.github\.zannabi-lab:[\w.-]+:[\w.-]+""").findAll(text).map { it.value }.toList()
+        val repoLinks = Regex("""\]\(([^)\s]+)\)""").findAll(text).map { it.groupValues[1] }
+            .filter { it.startsWith(repoPrefix) }
+            .map { it.removePrefix(repoPrefix) }
+            .toSet()
+
+        val problems = buildList {
+            if (coordinates.isEmpty()) add("Maven 좌표를 하나도 찾지 못했다 — 형식이 바뀌었으면 이 검사도 함께 고친다")
+            coordinates.filterNot { it.endsWith(":$expectedVersion") }
+                .takeIf { it.isNotEmpty() }
+                ?.let { add("좌표의 버전이 $expectedVersion 이 아니다: $it") }
+            repoLinks.filterNot { projectDir.resolve(it).isFile }
+                .takeIf { it.isNotEmpty() }
+                ?.let { add("저장소에 없는 파일을 가리킨다: $it") }
+            docs.files.map { "docs/${it.name}" }.sorted().filterNot { it in repoLinks }
+                .takeIf { it.isNotEmpty() }
+                ?.let { add("docs/ 에 있는데 llms.txt 에 없다: $it") }
+        }
+
+        check(problems.isEmpty()) { "llms.txt 가 저장소와 갈렸다:\n" + problems.joinToString("\n") }
+    }
+}
+
 tasks.register("check") {
     group = "verification"
-    description = "루트에 있는 파일들의 검사 — README 두 벌 대조가 여기 매달린다"
-    dependsOn(checkReadmeTranslationsInSync)
+    description = "루트에 있는 파일들의 검사 — README 두 벌 대조와 llms.txt 대조가 여기 매달린다"
+    dependsOn(checkReadmeTranslationsInSync, checkLlmsTxt)
 }
 
 tasks.register("build") {

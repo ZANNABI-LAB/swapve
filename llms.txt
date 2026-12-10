@@ -1,0 +1,35 @@
+# SwapVe
+
+> OCPP 2.1 Battery Swap (Block S, IEC 63584-210) library and test tooling for the JVM. Two modules are published to Maven Central: `ocpp-core` (OCPP-J framing, validation against the 181 official OCA JSON schemas, a session layer) and `swap-domain` (swap state machine, slot model, invariants; no I/O, no dependencies). The repository also holds a station simulator, a browser control console, and a reference CSMS that are not published as libraries. Kotlin; callable from Java.
+
+Coordinates: `io.github.zannabi-lab:ocpp-core:0.3.0` · `io.github.zannabi-lab:swap-domain:0.3.0`. Packages: `dev.swapve.ocpp.*`, `dev.swapve.swap.*`.
+
+Things a code generator gets wrong about this library:
+
+- **There are no message DTO classes.** Do not invent `RequestBatterySwapRequest` or similar types. Payloads are Jackson `JsonNode` / `ObjectNode`, built by hand and checked with `OcppPayloadValidator` (`validateCall`, `validateCallResult`) against the official schemas. This is deliberate: the schemas are CC BY-ND 4.0, so transcribing them into classes would make a derivative.
+- **Kotlin uses `OcppSessions`; Java uses `OcppSessionsAsync`.** The Kotlin session API is `suspend`. Java callers pass an `Executor` to `OcppSessionsAsync` and get `CompletableFuture`s back — do not hand-write a `Continuation`.
+- **`session.call(...)` never throws for protocol outcomes.** It returns the sealed `OcppResult`: `Accepted`, `Rejected`, `InvalidResponse`, `TimedOut`, `NotConnected`. Handle all branches with `when`.
+- **The library does not own the socket.** You supply `transmit` (returning `TransmitOutcome.Delivered` or `TransmitOutcome.Gone`) and an `onCall` handler (returning an `InboundResponse`), feed inbound text with `session.receive(line)` in arrival order, and call `sessions.open(...)` again after a reconnect so the idempotency ledger carries over.
+- **One CALL in flight per station** (OCPP Part 4 §4.1.1) is enforced by the library; you do not need a queue of your own.
+- **`swap-domain` is for Kotlin consumers.** Its identifiers are `value class`es, which Java sees as mangled `constructor-impl` names.
+- **`ocpp-core` prints three SLF4J warnings on first use** because it bundles no logging binding. Add `slf4j-simple`, `logback-classic`, or `slf4j-nop`.
+- **`csms` is a reference implementation, not a production server.** It is not on Maven Central.
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/README.md): what each module is for, a minimal session example, quick start
+- [Layer boundaries](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/docs/LAYERS.md): the contract of each layer and what a library consumer takes on, including calling it from Java
+- [Virtual station](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/docs/VIRTUAL-STATION.md): driving the station simulator — physical acts vs protocol reports vs scripts
+- [REST API](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/docs/API.md): the reference CSMS's REST contract for use case S02 (app-initiated swap)
+- [Conformance](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/docs/CONFORMANCE.md): official cases TC_S_102/103_CSMS and TC_S_104_CS, failure scenarios F1–F6, what is verified and what is not
+- [Configuration](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/docs/CONFIGURATION.md): station authentication, REST authentication, TLS
+
+## API reference
+
+- [ocpp-core on javadoc.io](https://javadoc.io/doc/io.github.zannabi-lab/ocpp-core): KDoc rendered by Dokka from the published javadoc jar
+- [swap-domain on javadoc.io](https://javadoc.io/doc/io.github.zannabi-lab/swap-domain)
+
+## Optional
+
+- [Changelog](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/CHANGELOG.md)
+- [Publishing](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/docs/PUBLISHING.md): how releases reach Maven Central

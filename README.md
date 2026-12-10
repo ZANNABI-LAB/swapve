@@ -303,6 +303,21 @@ screen says so on its face rather than showing a bare 401.
 The full contract and the reasoning behind it (why "no battery available" is a 200 rather than a
 5xx; why the metrics avoid Micrometer) is in **[docs/API.md](docs/API.md)**.
 
+## For AI coding assistants
+
+**[llms.txt](llms.txt)** is the entry point for an assistant writing code against this library — a
+short index of the docs plus the handful of things a code generator gets wrong here. The three that
+matter most:
+
+- **There are no message DTO classes.** Payloads are Jackson `JsonNode`, checked against the official
+  schemas by `OcppPayloadValidator`. An assistant that invents `RequestBatterySwapRequest` is guessing
+- **Kotlin uses `OcppSessions`, Java uses `OcppSessionsAsync`** — `suspend` on one side,
+  `CompletableFuture` on the other
+- **`session.call` returns a sealed `OcppResult`; it does not throw** for protocol outcomes
+
+API reference generated from the KDoc: [ocpp-core](https://javadoc.io/doc/io.github.zannabi-lab/ocpp-core)
+· [swap-domain](https://javadoc.io/doc/io.github.zannabi-lab/swap-domain) on javadoc.io.
+
 ## Documentation
 
 | Document | Contents |
