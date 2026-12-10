@@ -1,14 +1,14 @@
 [versions]
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 junit = "6.1.3"
 jackson = "2.23.0"
 networknt = "2.0.8" # 3.x 는 Jackson 3 — .github/dependabot.yml 의 ignore 참고
 # slf4j 구현이 없다는 경고를 끄기 위한 no-op 바인딩. 우리 코드는 slf4j 를 쓰지 않는다 —
 # json-schema-validator 가 전이로 slf4j-api 를 끌고 오는 것이 전부다. 아래 라이브러리 주석 참조.
 slf4j = "2.0.20"
-# ⚠️ 공개 모듈의 Kotlin 하한(2.1)을 정한다 — `ocpp-core` 가 api 로 내보내므로 소비자에게 그대로
-# 전이된다. 1.10.x 가 stdlib 2.1.0 을 요구하는 마지막 줄이다(1.11.0 은 2.2.20). 하한을 올릴 때만 올린다.
-coroutines = "1.10.2"
+# ⚠️ 공개 모듈의 Kotlin 하한(2.2)을 정한다 — `ocpp-core` 가 api 로 내보내므로 소비자에게 그대로
+# 전이된다. 1.11.x 는 stdlib 2.2.20 을 요구한다 — build.gradle.kts 의 coreLibrariesVersion 과 맞춘다.
+coroutines = "1.11.0"
 # csms 전용. ocpp-core / swap-domain 은 Spring 을 모른다 (빌드 검사로 강제한다)
 spring-boot = "4.2.0"
 spring-dependency-management = "1.1.7"
