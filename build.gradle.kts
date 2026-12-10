@@ -21,6 +21,12 @@ subprojects {
         jvmToolchain(17)
     }
 
+    // javac 는 소스 인코딩을 OS 에서 고른다 — 한국어 Windows 에서는 cp949 라 UTF-8 소스의 `—` 하나로
+    // 컴파일이 멈춘다. Kotlin 컴파일러는 늘 UTF-8 이라 Java 만 고정하면 된다.
+    tasks.withType<JavaCompile>().configureEach {
+        options.encoding = "UTF-8"
+    }
+
     tasks.withType<Test>().configureEach {
         testLogging {
             events("passed", "skipped", "failed")

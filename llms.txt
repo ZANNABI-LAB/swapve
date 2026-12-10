@@ -24,6 +24,14 @@ Things a code generator gets wrong about this library:
 - [Conformance](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/docs/CONFORMANCE.md): official cases TC_S_102/103_CSMS and TC_S_104_CS, failure scenarios F1–F6, what is verified and what is not
 - [Configuration](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/docs/CONFIGURATION.md): station authentication, REST authentication, TLS
 
+## Examples
+
+Complete programs that the build compiles and runs on every check — copy from these rather than from prose.
+
+- [Session, Kotlin](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/examples/src/main/kotlin/dev/swapve/examples/SessionExample.kt): a CSMS and a station over an in-memory pipe — `OcppSessions.open`, `transmit`, `receive`, `call`, and a schema violation coming back as `OcppResult.Rejected`
+- [Session, Java](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/examples/src/main/java/dev/swapve/examples/JavaSessionExample.java): the same through `OcppSessionsAsync` and `CompletableFuture`
+- [Swap state machine](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/examples/src/main/kotlin/dev/swapve/examples/SwapDomainExample.kt): `SwapStateMachine.replay` and `transition`, with an out-of-order event returned as a value
+
 ## API reference
 
 - [ocpp-core on javadoc.io](https://javadoc.io/doc/io.github.zannabi-lab/ocpp-core): KDoc rendered by Dokka from the published javadoc jar
