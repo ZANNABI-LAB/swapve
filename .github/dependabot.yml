@@ -18,6 +18,10 @@ updates:
       # `ocpp-core` 가 api 로 내보내므로 소비자에게 전이된다(gradle/libs.versions.toml).
       - dependency-name: "org.jetbrains.kotlinx:kotlinx-coroutines-*"
         versions: [">= 1.11.0"]
+      # ⚠️ 같은 하한. Kotlin 2.5 는 `languageVersion` 2.1 을 받지 않는다("Using 'KOTLIN_2_1' is an
+      # error. Unsupported", #21). 하한을 올리기로 정할 때 이 줄과 build.gradle.kts 를 함께 고친다.
+      - dependency-name: "org.jetbrains.kotlin*"
+        versions: [">= 2.5.0"]
     groups:
       # ⚠️ maven-publish 와 Dokka 는 지원하는 Kotlin 판이 정해져 있다
       # (gradle/libs.versions.toml). 따로 올리면 둘 중 하나가 빌드를 세운다.
