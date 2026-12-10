@@ -11,6 +11,10 @@ repository.
 
 ## [Unreleased]
 
+## [0.4.1] — 2026-12-10
+
+No API changes. One fix that a peer on the wire can see, and the validator moved forward under it.
+
 ### Fixed
 
 - **Schema violation messages no longer follow the JVM's default locale.** They go out in the
@@ -232,7 +236,8 @@ resolution from Central by a consumer project — deliberately kept as a record 
 <sub>`0.0.1` and `0.1.0` link to the commit that set the version rather than to a tag: both were
 uploaded to Central without a git tag ever being created. Tagging starts at `v0.2.0`.</sub>
 
-[Unreleased]: https://github.com/ZANNABI-LAB/swapve/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/ZANNABI-LAB/swapve/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/ZANNABI-LAB/swapve/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/ZANNABI-LAB/swapve/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/ZANNABI-LAB/swapve/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ZANNABI-LAB/swapve/compare/eb95179...v0.2.0
