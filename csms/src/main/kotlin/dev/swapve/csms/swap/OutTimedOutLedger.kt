@@ -1,7 +1,5 @@
 package dev.swapve.csms.swap
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
 import dev.swapve.swap.BatteryData
 import dev.swapve.swap.IdToken
 import dev.swapve.swap.SlotId
@@ -11,6 +9,8 @@ import dev.swapve.swap.SwapRequestId
 import dev.swapve.swap.SwapTransaction
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.JsonNodeFactory
 import java.sql.ResultSet
 import java.sql.Timestamp
 import java.time.Instant
@@ -131,10 +131,10 @@ class OutTimedOutLedger(private val jdbc: JdbcTemplate) {
         return mapper.writeValueAsString(array)
     }
 
-    private fun decode(json: String): List<BatteryData> = mapper.readTree(json).map { node ->
+    private fun decode(json: String): List<BatteryData> = mapper.readTree(json).values().map { node ->
         BatteryData(
             slotId = SlotId(node.path("evseId").asInt()),
-            serialNumber = node.path("serialNumber").asText(),
+            serialNumber = node.path("serialNumber").asString(),
             soC = node.path("soC").asDouble(),
             soH = node.path("soH").asDouble(),
         )

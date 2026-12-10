@@ -1,7 +1,5 @@
 package dev.swapve.csms.api
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import dev.swapve.csms.conformance.ConformanceScenario
 import dev.swapve.csms.support.ApiCredentialsInitializer
 import dev.swapve.csms.support.MutableClock
@@ -25,6 +23,8 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.test.context.ContextConfiguration
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -288,7 +288,7 @@ class SwapMetricsApiTest {
 
     @Test
     fun `지표에 생성 시각이 있다`() {
-        assertTrue(metrics().path("generatedAt").isTextual, "generatedAt 이 없다")
+        assertTrue(metrics().path("generatedAt").isString, "generatedAt 이 없다")
     }
 
     // ------------------------------------------------------------------ 공통

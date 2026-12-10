@@ -1,7 +1,5 @@
 package dev.swapve.csms.api
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import dev.swapve.csms.conformance.ConformanceScenario
 import dev.swapve.csms.event.JdbcOcppEventLog
 import dev.swapve.csms.support.ApiCredentialsInitializer
@@ -15,6 +13,8 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.http.HttpStatus
 import org.springframework.test.context.ContextConfiguration
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import java.time.Instant
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -62,7 +62,7 @@ class StationsApiTest {
             }
 
             val station = assertNotNull(
-                stations().firstOrNull { it.path("stationId").asText() == stationId },
+                stations().firstOrNull { it.path("stationId").asString() == stationId },
                 "부팅한 스테이션이 목록에 없다",
             )
 
@@ -73,8 +73,8 @@ class StationsApiTest {
             val registration = station.path("registration")
             assertTrue(registration.isObject, "BootNotification 을 받았는데 등록 정보가 없다")
             // 시뮬레이터가 보낸 값 그대로다. 우리가 아는 것은 상대가 말해 준 것뿐이다.
-            assertEquals("PowerUp", registration.path("bootReason").asText())
-            assertTrue(registration.path("vendorName").asText().isNotBlank(), "vendorName 이 비어 있다")
+            assertEquals("PowerUp", registration.path("bootReason").asString())
+            assertTrue(registration.path("vendorName").asString().isNotBlank(), "vendorName 이 비어 있다")
             assertTrue(station.path("messageCount").asInt() > 0, "프레임이 하나도 세어지지 않았다")
         }
     }
@@ -100,7 +100,7 @@ class StationsApiTest {
         )
 
         val station = assertNotNull(
-            stations().firstOrNull { it.path("stationId").asText() == stationId },
+            stations().firstOrNull { it.path("stationId").asString() == stationId },
             "로그에 있는 스테이션이 목록에서 빠졌다",
         )
         assertTrue(station.path("registration").isNull, "부팅한 적 없는데 등록 정보가 있다")
@@ -125,12 +125,12 @@ class StationsApiTest {
 
         val body = events(stationId)
         val event = assertNotNull(
-            body.path("events").firstOrNull { it.path("messageId").asText() == "ops-verbatim-1" },
+            body.path("events").firstOrNull { it.path("messageId").asString() == "ops-verbatim-1" },
             "방금 적은 프레임이 응답에 없다",
         )
-        assertEquals(payload, event.path("payload").asText(), "원문이 바뀌었다")
-        assertEquals("INBOUND", event.path("direction").asText())
-        assertEquals("BootNotification", event.path("action").asText())
+        assertEquals(payload, event.path("payload").asString(), "원문이 바뀌었다")
+        assertEquals("INBOUND", event.path("direction").asString())
+        assertEquals("BootNotification", event.path("action").asString())
     }
 
     /**
@@ -158,7 +158,7 @@ class StationsApiTest {
         assertEquals(5, body.path("total").asInt(), "전체 건수가 틀렸다")
         assertEquals(3, body.path("limit").asInt())
 
-        val ids = body.path("events").map { it.path("messageId").asText() }
+        val ids = body.path("events").values().map { it.path("messageId").asString() }
         assertEquals(listOf("ops-tail-2", "ops-tail-3", "ops-tail-4"), ids, "최근 것이 아니라 옛것을 잘랐다")
     }
 

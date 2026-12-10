@@ -1,6 +1,5 @@
 package dev.swapve.ocpp.schema
 
-import com.fasterxml.jackson.databind.JsonNode
 import com.networknt.schema.Schema
 import com.networknt.schema.SchemaRegistry
 import com.networknt.schema.SchemaRegistryConfig
@@ -10,6 +9,7 @@ import com.networknt.schema.Error as SchemaError
 import dev.swapve.ocpp.rpc.OcppFrame
 import dev.swapve.ocpp.rpc.OcppFrameCodec
 import dev.swapve.ocpp.rpc.RpcErrorCode
+import tools.jackson.databind.JsonNode
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 

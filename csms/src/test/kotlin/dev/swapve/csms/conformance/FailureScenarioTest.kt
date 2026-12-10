@@ -237,11 +237,11 @@ class FailureScenarioTest {
         // ★ 이 셋은 **스키마가 하나도 검사하지 않는다.** `CustomDataType` 이 요구하는 것은
         // `vendorId` 가 있다는 것뿐이고, 값은 길이만 본다. 이 자리에서 상수를 기댓값으로 쓰면
         // 남이 못 알아듣는 벤더 식별자를 보내도 시험은 영영 초록이다.
-        assertEquals("org.openchargealliance.batteryswapresponse", customData.path("vendorId").asText())
-        assertEquals("Rejected", customData.path("status").asText())
+        assertEquals("org.openchargealliance.batteryswapresponse", customData.path("vendorId").asString())
+        assertEquals("Rejected", customData.path("status").asString())
         assertEquals(
             "BatteryUnknown",
-            customData.path("statusInfo").path("reasonCode").asText(),
+            customData.path("statusInfo").path("reasonCode").asString(),
         )
 
         // ★ customData 를 붙여도 공식 스키마를 통과한다.

@@ -1,11 +1,11 @@
 package dev.swapve.ocpp.schema
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
 import dev.swapve.ocpp.rpc.MessageType
 import dev.swapve.ocpp.rpc.OcppFrame
 import dev.swapve.ocpp.rpc.OcppFrameCodec
 import dev.swapve.ocpp.rpc.RpcErrorCode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals

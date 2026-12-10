@@ -1,7 +1,5 @@
 package dev.swapve.examples;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.swapve.ocpp.rpc.RpcErrorCode;
 import dev.swapve.ocpp.session.InMemoryOcppEventLog;
 import dev.swapve.ocpp.session.InboundResponse;
@@ -11,6 +9,8 @@ import dev.swapve.ocpp.session.OcppSessionAsync;
 import dev.swapve.ocpp.session.OcppSessionsAsync;
 import dev.swapve.ocpp.session.TransmitOutcome;
 
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.concurrent.CompletableFuture;
@@ -68,7 +68,7 @@ public final class JavaSessionExample {
             if (!(boot instanceof OcppResult.Accepted accepted)) {
                 throw new IllegalStateException("expected Accepted, got " + boot);
             }
-            System.out.println("BootNotification -> " + accepted.getPayload().get("status").asText());
+            System.out.println("BootNotification -> " + accepted.getPayload().get("status").asString());
 
             // 2. An invalid CALL: the CSMS session rejects it against the official schema.
             OcppResult bad = station[0].call(new OcppCall("BootNotification", json("{\"reason\":\"PowerUp\"}")))
@@ -84,11 +84,8 @@ public final class JavaSessionExample {
         System.out.println("JavaSessionExample OK");
     }
 
+    // Jackson 3 exceptions are unchecked, so no try/catch is needed here.
     private static ObjectNode json(String text) {
-        try {
-            return (ObjectNode) MAPPER.readTree(text);
-        } catch (java.io.IOException e) {
-            throw new java.io.UncheckedIOException(e);
-        }
+        return (ObjectNode) MAPPER.readTree(text);
     }
 }

@@ -1,7 +1,5 @@
 package dev.swapve.csms.api
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import dev.swapve.csms.charging.ChargingScenario
 import dev.swapve.csms.support.ApiCredentialsInitializer
 import dev.swapve.csms.support.FixedClockConfig
@@ -16,6 +14,8 @@ import org.springframework.context.annotation.Import
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.test.context.ContextConfiguration
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -58,11 +58,11 @@ class ChargingApiTest {
         assertEquals(4, body.size(), "충전 트랜잭션 네 건이 있어야 한다")
 
         val inserted = assertNotNull(body.firstOrNull { it.path("slotId").asInt() == 1 }, "슬롯 1 의 충전이 없다")
-        assertEquals(stationId, inserted.path("stationId").asText())
-        assertEquals(ChargingScenario.INCOMING[0].serialNumber, inserted.path("batterySerialNumber").asText())
-        assertEquals("SUSPENDED", inserted.path("status").asText(), "상한에 닿아 멈춰 있다")
+        assertEquals(stationId, inserted.path("stationId").asString())
+        assertEquals(ChargingScenario.INCOMING[0].serialNumber, inserted.path("batterySerialNumber").asString())
+        assertEquals("SUSPENDED", inserted.path("status").asString(), "상한에 닿아 멈춰 있다")
         assertEquals(ChargingScenario.MAX_SOC.toDouble(), inserted.path("socPercent").asDouble())
-        assertTrue(inserted.path("startedAt").isTextual)
+        assertTrue(inserted.path("startedAt").isString)
     }
 
     @Test
@@ -75,13 +75,13 @@ class ChargingApiTest {
         // 반출된 배터리의 충전은 끝났고 —
         ChargingScenario.DISPENSE_SLOTS.forEach { slotId ->
             val ended = assertNotNull(body.firstOrNull { it.path("slotId").asInt() == slotId })
-            assertEquals("ENDED", ended.path("status").asText(), "슬롯 $slotId")
+            assertEquals("ENDED", ended.path("status").asString(), "슬롯 $slotId")
         }
 
         // — 들어온 배터리의 충전은 그대로 살아 있다.
         ChargingScenario.INSERT_SLOTS.forEach { slotId ->
             val live = assertNotNull(body.firstOrNull { it.path("slotId").asInt() == slotId })
-            assertTrue(live.path("status").asText() != "ENDED", "슬롯 $slotId 의 충전이 교환과 함께 닫혔다")
+            assertTrue(live.path("status").asString() != "ENDED", "슬롯 $slotId 의 충전이 교환과 함께 닫혔다")
         }
     }
 
@@ -91,11 +91,11 @@ class ChargingApiTest {
         runScenario(stationId)
 
         val first = json(rest.getForEntity(listUrl(stationId), String::class.java)).first()
-        val self = first.path("self").asText()
+        val self = first.path("self").asString()
 
         val one = json(rest.getForEntity("http://localhost:$port$self", String::class.java))
-        assertEquals(first.path("transactionId").asText(), one.path("transactionId").asText())
-        assertEquals(self, one.path("self").asText())
+        assertEquals(first.path("transactionId").asString(), one.path("transactionId").asString())
+        assertEquals(self, one.path("self").asString())
     }
 
     @Test
@@ -106,7 +106,7 @@ class ChargingApiTest {
         val response = rest.getForEntity("${listUrl(stationId)}/no-such-tx", String::class.java)
 
         assertEquals(HttpStatus.NOT_FOUND, response.statusCode)
-        assertEquals("NOT_FOUND", json(response).path("error").asText())
+        assertEquals("NOT_FOUND", json(response).path("error").asString())
     }
 
     @Test

@@ -49,12 +49,12 @@ class StationOperationSweepTest {
 
             // 리터럴이다 — 상수를 기댓값으로 쓰면 그 상수로 만든 값을 같은 상수와 견주게 된다.
             // `schemas/BootNotificationRequest.json` 의 `BootReasonEnumType`. 지우지 말 것.
-            assertEquals("PowerUp", boots[0].path("reason").asText())
+            assertEquals("PowerUp", boots[0].path("reason").asString())
             // 바로 위와 같은 이유로 리터럴이다. `BootReasonEnumType` 은 아홉 값을 허용하므로
             // `PowerUp` 과 `LocalReset` 을 뒤바꿔도 스키마는 갈라내지 못한다. 지우지 말 것.
             assertEquals(
                 "LocalReset",
-                boots[1].path("reason").asText(),
+                boots[1].path("reason").asString(),
                 "전원 인가와 재시작은 다른 사건이고 표준이 그 둘을 구분할 값을 준다",
             )
 
@@ -65,8 +65,8 @@ class StationOperationSweepTest {
             // 그대로 통과한다. 그래서 여기서만이라도 리터럴로 못 박는다 — 상수를 기댓값으로 쓰면
             // 그 상수로 만든 값을 같은 상수와 견주는 꼴이라 아무것도 못 잡는다.
             // 출처는 Part 6 `BootedBatterySwapping` 전사다. 지우지 말 것.
-            assertEquals("StartupOfTheDevice", securityEvents[0].path("type").asText())
-            assertEquals("ResetOrReboot", securityEvents[1].path("type").asText())
+            assertEquals("StartupOfTheDevice", securityEvents[0].path("type").asString())
+            assertEquals("ResetOrReboot", securityEvents[1].path("type").asString())
         }
     }
 
@@ -89,7 +89,7 @@ class StationOperationSweepTest {
 
             val periodic = csms.received(BatterySwapWire.TRANSACTION_EVENT)
                 .map(::callPayloadOf)
-                .filter { it.path("triggerReason").asText() == BatterySwapWire.TRIGGER_REASON_METER_VALUE_PERIODIC }
+                .filter { it.path("triggerReason").asString() == BatterySwapWire.TRIGGER_REASON_METER_VALUE_PERIODIC }
                 .single()
 
             assertTrue(periodic.path("transactionInfo").path("chargingState").isMissingNode, "상태는 바뀌지 않았다")
@@ -99,8 +99,8 @@ class StationOperationSweepTest {
             // ★ `unitOfMeasure.unit` 은 **enum 이 아니라 자유 문자열**이다 — 스키마는 "Part 2
             // Appendices 의 표준 단위를 쓸 것"이라고만 하고 검사하지 않으므로 "percent" 같은 오타가
             // 그대로 통과한다. 그 자리를 잡는 것은 이 단언뿐이다. 지우지 말 것.
-            assertEquals("SoC", sample.path("measurand").asText())
-            assertEquals("Percent", sample.path("unitOfMeasure").path("unit").asText())
+            assertEquals("SoC", sample.path("measurand").asString())
+            assertEquals("Percent", sample.path("unitOfMeasure").path("unit").asString())
             assertEquals(70.0, sample.path("value").asDouble())
             assertEquals(70.0, station.batteryAt(2)?.soC, "보고한 값과 배터리의 값이 두 벌이면 하나는 거짓이다")
         }
@@ -127,11 +127,11 @@ class StationOperationSweepTest {
 
             // 리터럴이다 — 상수를 기댓값으로 쓰면 동어반복이 된다.
             // `schemas/BatterySwapRequest.json` 의 `BatterySwapEventEnumType`. 지우지 말 것.
-            assertEquals("BatteryOutTimeout", timedOut.path("eventType").asText())
+            assertEquals("BatteryOutTimeout", timedOut.path("eventType").asString())
             assertEquals(station.config.requestId, timedOut.path("requestId").asInt(), "상관 번호는 그대로다")
             assertEquals(
                 "BAT-OUT",
-                timedOut.path("batteryData").get(0).path("serialNumber").asText(),
+                timedOut.path("batteryData").get(0).path("serialNumber").asString(),
                 "어느 배터리가 orphan 인지가 남아야 보상이 된다",
             )
             assertEquals(SlotState.HOLDS_BATTERY, station.slotState(2), "배터리는 아직 스테이션 안에 있다")
@@ -189,7 +189,7 @@ class StationOperationSweepTest {
             station.bootAndSwap()
 
             val eventTypes = csms.received(BatterySwapWire.BATTERY_SWAP)
-                .map { callPayloadOf(it).path("eventType").asText() }
+                .map { callPayloadOf(it).path("eventType").asString() }
             // 리터럴이다 — 상수 둘을 서로 뒤바꾸면 발신과 기댓값이 함께 바뀌어 이 시험이
             // 초록으로 남는다. 둘 다 `BatterySwapEventEnumType` 의 정당한 멤버라 스키마도
             // 갈라내지 못한다. `schemas/BatterySwapRequest.json`. 지우지 말 것.

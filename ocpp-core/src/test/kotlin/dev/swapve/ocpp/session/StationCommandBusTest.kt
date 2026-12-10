@@ -46,7 +46,7 @@ class StationCommandBusTest {
         advanceUntilIdle()
 
         val accepted = assertIs<OcppResult.Accepted>(result.await())
-        assertEquals("Rejected", accepted.payload.get("status").textValue())
+        assertEquals("Rejected", accepted.payload.get("status").stringValue())
     }
 
     @Test

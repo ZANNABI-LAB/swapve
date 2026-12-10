@@ -1,12 +1,12 @@
 package dev.swapve.csms.ws
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import dev.swapve.csms.support.FixedClockConfig
 import dev.swapve.csms.support.OcppTestClient
 import org.junit.jupiter.api.Test
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.context.annotation.Import
+import tools.jackson.databind.ObjectMapper
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -39,8 +39,8 @@ class SessionReplacementTest {
                 assertTrue(second.isOpen)
                 val frame = mapper.readTree(bootNotification(second))
                 assertEquals(3, frame[0].asInt(), "CALLRESULT(3) 가 아니다: $frame")
-                assertEquals("b1", frame[1].asText())
-                assertEquals("Accepted", frame[2]["status"].asText())
+                assertEquals("b1", frame[1].asString())
+                assertEquals("Accepted", frame[2]["status"].asString())
             }
         }
     }

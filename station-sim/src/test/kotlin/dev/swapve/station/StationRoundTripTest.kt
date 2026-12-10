@@ -87,8 +87,8 @@ class StationRoundTripTest {
             // 아래 둘은 **리터럴**이다. `BatterySwapWire` 를 기댓값으로 쓰면 그 상수로 만든 값을
             // 같은 상수와 견주는 꼴이라, 값을 잘못 고쳐도 시험이 초록으로 남는다.
             // 출처는 `schemas/BatterySwapRequest.json` 의 `BatterySwapEventEnumType` 이다. 지우지 말 것.
-            assertEquals("BatteryIn", swaps[0].path("eventType").asText())
-            assertEquals("BatteryOut", swaps[1].path("eventType").asText())
+            assertEquals("BatteryIn", swaps[0].path("eventType").asString())
+            assertEquals("BatteryOut", swaps[1].path("eventType").asString())
             assertEquals(
                 swaps[0].path("requestId").asInt(),
                 swaps[1].path("requestId").asInt(),
@@ -124,7 +124,7 @@ class StationRoundTripTest {
 
             // 리터럴이다 — 상수를 기댓값으로 쓰면 동어반복이 된다.
             // `schemas/BatterySwapRequest.json` 의 `BatterySwapEventEnumType`. 지우지 말 것.
-            assertEquals("BatteryIn", swaps.single().path("eventType").asText())
+            assertEquals("BatteryIn", swaps.single().path("eventType").asString())
         }
     }
 
@@ -147,7 +147,7 @@ class StationRoundTripTest {
 
             // 리터럴이다 — 상수를 기댓값으로 쓰면 그 상수로 만든 값을 같은 상수와 견주게 된다.
             // `schemas/RequestBatterySwapResponse.json` 의 `GenericStatusEnumType`. 지우지 말 것.
-            assertEquals("Accepted", accepted.payload.path("status").asText())
+            assertEquals("Accepted", accepted.payload.path("status").asString())
             assertEquals(
                 REMOTE_REQUEST_ID,
                 station.awaitRemoteStart(),
@@ -173,13 +173,13 @@ class StationRoundTripTest {
 
             // 리터럴이다 — 상수를 기댓값으로 쓰면 동어반복이 된다.
             // `schemas/RequestBatterySwapResponse.json` 의 `GenericStatusEnumType`. 지우지 말 것.
-            assertEquals("Rejected", answered.payload.path("status").asText())
+            assertEquals("Rejected", answered.payload.path("status").asString())
             // ★ `statusInfo.reasonCode` 는 **스키마가 maxLength 밖에 보지 않는 자리**다.
             // 오타든 잘못 고른 사유든 검증을 그대로 통과하므로 이 리터럴이 유일한 검사다.
             // 출처는 Part 6 TC_S_102 전사. 지우지 말 것.
             assertEquals(
                 "NoBatteryAvailable",
-                answered.payload.path("statusInfo").path("reasonCode").asText(),
+                answered.payload.path("statusInfo").path("reasonCode").asString(),
                 "S02.FR.04 — 재고 판정은 스테이션이 한다",
             )
         }
@@ -287,7 +287,7 @@ class StationRoundTripTest {
 
             // 리터럴이다 — 상수를 기댓값으로 쓰면 동어반복이 된다.
             // `schemas/GetBaseReportResponse.json` 의 `GenericDeviceModelStatusEnumType`. 지우지 말 것.
-            assertEquals("Accepted", accepted.payload.path("status").asText())
+            assertEquals("Accepted", accepted.payload.path("status").asString())
 
             assertEquals(REPORT_REQUEST_ID, station.reportFullInventory(), "청한 쪽의 상관 번호를 그대로 되돌린다")
 
@@ -324,10 +324,10 @@ class StationRoundTripTest {
             // 말해 주지 않는다. `schemas/GetBaseReportResponse.json`. 지우지 말 것.
             assertEquals(
                 "NotSupported",
-                accepted.payload.path("status").asText(),
+                accepted.payload.path("status").asString(),
                 "'못 만든다'는 '안 만든다'(Rejected)와 다른 답이다",
             )
-            assertEquals(UNSUPPORTED_BASE, accepted.payload.path("statusInfo").path("reasonCode").asText())
+            assertEquals(UNSUPPORTED_BASE, accepted.payload.path("statusInfo").path("reasonCode").asString())
         }
     }
 

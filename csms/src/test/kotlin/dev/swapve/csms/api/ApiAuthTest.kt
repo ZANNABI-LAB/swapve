@@ -1,6 +1,5 @@
 package dev.swapve.csms.api
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import dev.swapve.console.ControlledStations
 import dev.swapve.console.SimConsoleServer
 import dev.swapve.csms.support.ApiCredentialsInitializer
@@ -13,6 +12,7 @@ import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRe
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.test.context.ContextConfiguration
+import tools.jackson.databind.ObjectMapper
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -47,7 +47,7 @@ class ApiAuthTest {
 
             assertEquals(401, response.statusCode.value())
             assertEquals("Basic realm=\"swapve-api\", charset=\"UTF-8\"", response.headers.getFirst("WWW-Authenticate"))
-            assertEquals("UNAUTHORIZED", mapper.readTree(requireNotNull(response.body)).path("error").asText())
+            assertEquals("UNAUTHORIZED", mapper.readTree(requireNotNull(response.body)).path("error").asString())
         }
 
         /**

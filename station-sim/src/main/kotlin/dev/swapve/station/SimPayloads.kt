@@ -1,7 +1,5 @@
 package dev.swapve.station
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
-import com.fasterxml.jackson.databind.node.ObjectNode
 import dev.swapve.ocpp.json.OcppDateTime
 import dev.swapve.ocpp.swap.AvailabilityState
 import dev.swapve.ocpp.swap.BatteryRejectionReason
@@ -10,6 +8,8 @@ import dev.swapve.ocpp.swap.DeviceModelVariables
 import dev.swapve.ocpp.swap.VariableReading
 import dev.swapve.ocpp.swap.VariableRef
 import dev.swapve.ocpp.swap.VariableWrite
+import tools.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.node.ObjectNode
 import java.time.Instant
 
 /**

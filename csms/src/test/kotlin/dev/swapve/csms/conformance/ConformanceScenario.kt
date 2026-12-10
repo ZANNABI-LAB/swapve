@@ -1,7 +1,5 @@
 package dev.swapve.csms.conformance
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import dev.swapve.csms.support.FixedClockConfig
 import dev.swapve.csms.support.TestCredentials
 import dev.swapve.ocpp.rpc.MessageType
@@ -16,6 +14,8 @@ import dev.swapve.station.StationSimConfig
 import dev.swapve.station.StationSimulator
 import dev.swapve.station.SwapOrder
 import dev.swapve.swap.IdToken
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import java.time.Clock
 import java.time.ZoneOffset
 import kotlin.test.assertTrue
@@ -245,8 +245,8 @@ object ConformanceScenario {
         records.forEach { record ->
             val frame = MAPPER.readTree(record.payload)
             val validation = when (record.messageType()) {
-                MessageType.CALL -> validator.validateCall(frame.get(2).asText(), frame.get(3))
-                MessageType.SEND -> validator.validateSend(frame.get(2).asText(), frame.get(3))
+                MessageType.CALL -> validator.validateCall(frame.get(2).asString(), frame.get(3))
+                MessageType.SEND -> validator.validateSend(frame.get(2).asString(), frame.get(3))
                 MessageType.CALL_RESULT -> {
                     // CALLRESULT 에는 action 이 없다. 짝이 되는 CALL 의 action 을 세션이 기록해 두었다.
                     val action = requireNotNull(record.action) { "CALLRESULT 의 짝을 찾지 못했다: ${record.payload}" }

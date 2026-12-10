@@ -1,8 +1,5 @@
 package dev.swapve.javacompat;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import dev.swapve.ocpp.rpc.OcppFrame;
 import dev.swapve.ocpp.rpc.RpcErrorCode;
 import dev.swapve.ocpp.schema.PayloadValidation;
@@ -11,6 +8,9 @@ import dev.swapve.ocpp.schema.OcppPayloadValidator;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

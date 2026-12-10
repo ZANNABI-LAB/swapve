@@ -1,7 +1,7 @@
 package dev.swapve.ocpp.swap
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.ObjectNode
 
 /**
  * The **three-part identifier** of one device model variable.
@@ -102,14 +102,14 @@ data class VariableRef(
         fun read(node: JsonNode): VariableRef? {
             val component = node.path("component")
             val variable = node.path("variable")
-            val componentName = component.path("name").takeIf { it.isTextual }?.asText() ?: return null
-            val variableName = variable.path("name").takeIf { it.isTextual }?.asText() ?: return null
+            val componentName = component.path("name").takeIf { it.isString }?.asString() ?: return null
+            val variableName = variable.path("name").takeIf { it.isString }?.asString() ?: return null
 
             return VariableRef(
                 component = componentName,
                 variable = variableName,
-                componentInstance = component.path("instance").takeIf { it.isTextual }?.asText(),
-                variableInstance = variable.path("instance").takeIf { it.isTextual }?.asText(),
+                componentInstance = component.path("instance").takeIf { it.isString }?.asString(),
+                variableInstance = variable.path("instance").takeIf { it.isString }?.asString(),
                 evseId = component.path("evse").path("id").takeIf { it.isInt }?.asInt(),
             )
         }
@@ -167,11 +167,11 @@ data class VariableReading(
             val statusInfo = node.path("attributeStatusInfo")
             return VariableReading(
                 ref = ref,
-                status = VariableStatus.ofWire(node.path("attributeStatus").asText())
+                status = VariableStatus.ofWire(node.path("attributeStatus").asString())
                     ?: VariableStatus.REJECTED,
-                value = node.path("attributeValue").takeIf { it.isTextual }?.asText(),
-                reasonCode = statusInfo.path("reasonCode").takeIf { it.isTextual }?.asText(),
-                additionalInfo = statusInfo.path("additionalInfo").takeIf { it.isTextual }?.asText(),
+                value = node.path("attributeValue").takeIf { it.isString }?.asString(),
+                reasonCode = statusInfo.path("reasonCode").takeIf { it.isString }?.asString(),
+                additionalInfo = statusInfo.path("additionalInfo").takeIf { it.isString }?.asString(),
             )
         }
     }
@@ -198,10 +198,10 @@ data class VariableWrite(
             val statusInfo = node.path("attributeStatusInfo")
             return VariableWrite(
                 ref = ref,
-                status = VariableStatus.ofWire(node.path("attributeStatus").asText())
+                status = VariableStatus.ofWire(node.path("attributeStatus").asString())
                     ?: VariableStatus.REJECTED,
-                reasonCode = statusInfo.path("reasonCode").takeIf { it.isTextual }?.asText(),
-                additionalInfo = statusInfo.path("additionalInfo").takeIf { it.isTextual }?.asText(),
+                reasonCode = statusInfo.path("reasonCode").takeIf { it.isString }?.asString(),
+                additionalInfo = statusInfo.path("additionalInfo").takeIf { it.isString }?.asString(),
             )
         }
     }

@@ -1,7 +1,7 @@
 package dev.swapve.ocpp.rpc
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -52,7 +52,7 @@ class OcppFrameCodecTest {
 
         assertEquals("19223201", frame.messageId)
         assertIs<OcppFrame.CallResult>(frame)
-        assertEquals("Accepted", frame.payload.get("status").textValue())
+        assertEquals("Accepted", frame.payload.get("status").stringValue())
     }
 
     @Test

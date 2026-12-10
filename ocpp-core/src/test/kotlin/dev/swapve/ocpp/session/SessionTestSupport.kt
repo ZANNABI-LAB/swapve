@@ -1,10 +1,10 @@
 package dev.swapve.ocpp.session
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
 import dev.swapve.ocpp.rpc.OcppFrame
 import dev.swapve.ocpp.rpc.OcppFrameCodec
 import dev.swapve.ocpp.schema.OcppPayloadValidator
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -55,12 +55,12 @@ fun callErrorText(messageId: String, errorCode: String, description: String = "n
 
 fun typeNumberOf(text: String): Int = mapper.readTree(text).get(0).intValue()
 
-fun messageIdOf(text: String): String = mapper.readTree(text).get(1).textValue()
+fun messageIdOf(text: String): String = mapper.readTree(text).get(1).stringValue()
 
-fun actionOf(text: String): String = mapper.readTree(text).get(2).textValue()
+fun actionOf(text: String): String = mapper.readTree(text).get(2).stringValue()
 
 /** CALLERROR/CALLRESULTERROR 의 errorCode */
-fun errorCodeOf(text: String): String = mapper.readTree(text).get(2).textValue()
+fun errorCodeOf(text: String): String = mapper.readTree(text).get(2).stringValue()
 
 fun payloadOf(text: String): ObjectNode = mapper.readTree(text).let {
     (if (it.get(0).intValue() == 3) it.get(2) else it.get(3)) as ObjectNode

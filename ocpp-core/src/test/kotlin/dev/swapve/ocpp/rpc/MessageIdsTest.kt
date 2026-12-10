@@ -24,7 +24,7 @@ class MessageIdsTest {
         // 발번한 값을 실제로 프레임에 실어 왕복시킨다 — 한도·문자 제약을 코덱에게 물어본다.
         val codec = OcppFrameCodec()
         val id = MessageIds.newId()
-        val text = codec.encode(OcppFrame.Call(id, "Heartbeat", com.fasterxml.jackson.databind.ObjectMapper().createObjectNode()))
+        val text = codec.encode(OcppFrame.Call(id, "Heartbeat", tools.jackson.databind.ObjectMapper().createObjectNode()))
 
         val outcome = codec.decode(text)
         assertTrue(outcome is DecodeOutcome.Decoded, "코덱이 거부했다: $outcome")

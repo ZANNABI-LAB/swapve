@@ -1,14 +1,14 @@
 package dev.swapve.console
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ArrayNode
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
-import com.fasterxml.jackson.databind.node.ObjectNode
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
 import dev.swapve.station.SwapOrder
 import dev.swapve.swap.IdToken
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ArrayNode
+import tools.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.node.ObjectNode
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.URLDecoder
@@ -149,8 +149,8 @@ class SimConsoleServer(
             200,
             node()
                 .put("defaultCsmsUrl", stations.defaultCsmsUrl)
-                .set<ObjectNode>("faults", faults)
-                .set<ObjectNode>("stations", stationNodes),
+                .set("faults", faults)
+                .set("stations", stationNodes),
         )
     }
 
@@ -229,8 +229,8 @@ class SimConsoleServer(
     }
 
     private fun specOf(body: JsonNode): StationSpec {
-        val csmsUrl = body.path("csmsUrl").asText(stations.defaultCsmsUrl)
-        val stationId = body.path("stationId").asText("")
+        val csmsUrl = body.path("csmsUrl").asString(stations.defaultCsmsUrl)
+        val stationId = body.path("stationId").asString("")
         if (stationId.isBlank()) throw ControlError(400, "stationId is required")
 
         return StationSpec(
@@ -238,10 +238,10 @@ class SimConsoleServer(
             stationId = stationId,
             slotCount = body.path("slots").asInt(DEFAULT_SLOTS),
             setSize = body.path("setSize").asInt(DEFAULT_SET_SIZE),
-            swapOrder = swapOrderOf(body.path("swapOrder").asText("")),
+            swapOrder = swapOrderOf(body.path("swapOrder").asString("")),
             idToken = IdToken(
-                body.path("idToken").asText(DEFAULT_ID_TOKEN).ifBlank { DEFAULT_ID_TOKEN },
-                body.path("idTokenType").asText(DEFAULT_ID_TOKEN_TYPE).ifBlank { DEFAULT_ID_TOKEN_TYPE },
+                body.path("idToken").asString(DEFAULT_ID_TOKEN).ifBlank { DEFAULT_ID_TOKEN },
+                body.path("idTokenType").asString(DEFAULT_ID_TOKEN_TYPE).ifBlank { DEFAULT_ID_TOKEN_TYPE },
             ),
             requestId = body.path("requestId").asInt(DEFAULT_REQUEST_ID),
         )
@@ -254,14 +254,14 @@ class SimConsoleServer(
     }
 
     private fun faultOf(body: JsonNode): FaultScenario? {
-        val value = body.path("fault").asText("")
+        val value = body.path("fault").asString("")
         if (value.isBlank()) return null
         return FaultScenario.entries.firstOrNull { it.name.equals(value, ignoreCase = true) }
             ?: throw ControlError(400, "unknown fault scenario: $value (F1-F6)")
     }
 
     private fun opOf(body: JsonNode): StationOp {
-        val value = body.path("op").asText("")
+        val value = body.path("op").asString("")
         if (value.isBlank()) throw ControlError(400, "op is required")
         return StationOp.entries.firstOrNull { it.wireValue.equals(value, ignoreCase = true) || it.name == value }
             ?: throw ControlError(
@@ -294,7 +294,7 @@ class SimConsoleServer(
                     .put("chargingTransactionId", slot.chargingTransactionId)
                     .put("chargingSuspended", slot.chargingSuspended)
                     // 빈 슬롯은 빈 슬롯이다. 없는 배터리를 그럴듯하게 채우지 않는다.
-                    .set<ObjectNode>(
+                    .set(
                         "battery",
                         if (battery == null) {
                             JsonNodeFactory.instance.nullNode()
@@ -340,9 +340,9 @@ class SimConsoleServer(
             .put("subprotocol", snapshot.subprotocol)
             .put("lastTransmitFailure", snapshot.lastTransmitFailure)
             .put("lastCallTimeout", snapshot.lastCallTimeout)
-            .set<ObjectNode>("unsupportedActions", unsupportedActions)
-            .set<ObjectNode>("slots", slots)
-            .set<ObjectNode>("events", events)
+            .set("unsupportedActions", unsupportedActions)
+            .set("slots", slots)
+            .set("events", events)
     }
 
     private fun node(): ObjectNode = JsonNodeFactory.instance.objectNode()

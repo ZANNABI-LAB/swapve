@@ -1,6 +1,5 @@
 package dev.swapve.csms.conformance
 
-import com.fasterxml.jackson.databind.JsonNode
 import dev.swapve.csms.conformance.ConformanceScenario.callPayload
 import dev.swapve.csms.conformance.ConformanceScenario.resultPayload
 import dev.swapve.csms.conformance.ConformanceScenario.stationReceived
@@ -26,6 +25,7 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.context.annotation.Import
 import org.springframework.test.context.ContextConfiguration
+import tools.jackson.databind.JsonNode
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
@@ -144,7 +144,7 @@ class TcS103CsmsTest {
         assertTrue(request.path("requestId").isInt, "requestId 가 없다")
         assertEquals(
             ConformanceScenario.VALID_ID_TOKEN.idToken,
-            request.path("idToken").path("idToken").asText(),
+            request.path("idToken").path("idToken").asString(),
         )
 
         // step 2 — status = Accepted
@@ -154,7 +154,7 @@ class TcS103CsmsTest {
                 ?.resultPayload(),
         )
         // step 2 원문: `status = Accepted`. 기댓값은 리터럴이다 — [ConformanceScenario] 의 전사 규약.
-        assertEquals("Accepted", response.path("status").asText())
+        assertEquals("Accepted", response.path("status").asString())
     }
 
     // ------------------------------------------------------------------ ★★ Tool validation: step 6/10/14/18
@@ -188,10 +188,10 @@ class TcS103CsmsTest {
             // 쓰면 오타든 잘못 고른 값이든 스키마도 시험도 잡지 않는다. 리터럴이다 — 전사 규약 참조.
             assertEquals(
                 "NoAuthorization",
-                idToken.path("type").asText(),
+                idToken.path("type").asString(),
                 "전제조건: BatterySwapCtrlr.Idtoken 은 설정하지 않는다",
             )
-            assertEquals("", idToken.path("idToken").asText(), "무인가 토큰은 빈 문자열이다")
+            assertEquals("", idToken.path("idToken").asString(), "무인가 토큰은 빈 문자열이다")
         }
 
         // ★ 그런데도 응답에는 idTokenInfo.status = Accepted 가 있어야 한다.
@@ -201,7 +201,7 @@ class TcS103CsmsTest {
             assertTrue(info.isObject, "step $step — idTokenInfo 가 없다: ${record.payload}")
             assertEquals(
                 "Accepted",
-                info.path("status").asText(),
+                info.path("status").asString(),
                 "step $step — idTokenInfo.status",
             )
         }
@@ -217,19 +217,19 @@ class TcS103CsmsTest {
         // 이 시험이 초록으로 남는다 — 셋 다 `TransactionEventEnumType` 의 정당한 멤버라
         // `WireContractTest` 의 스키마 대조도 통과한다. 전사 규약 참조.
         val started = run.transactionEvents().filter {
-            it.path("eventType").asText() == "Started"
+            it.path("eventType").asString() == "Started"
         }
         assertEquals(2, started.size, "step 5 와 9")
 
         started.forEachIndexed { index, event ->
             val step = listOf(5, 9)[index]
             // step 5·9 원문: `triggerReason = CablePluggedIn`. 리터럴이다 — 전사 규약 참조.
-            assertEquals("CablePluggedIn", event.path("triggerReason").asText(), "step $step")
+            assertEquals("CablePluggedIn", event.path("triggerReason").asString(), "step $step")
             // ★ 함정 3 — EVConnected 이지 Charging 이 아니다 (TxStartPoint = EVConnected, S04.FR.08).
             // 함정을 적어 두고 기댓값으로 우리 상수를 쓰면 그 함정을 못 잡는다. 함정 2 가 그랬다(`0d9faea`).
             assertEquals(
                 "EVConnected",
-                event.path("transactionInfo").path("chargingState").asText(),
+                event.path("transactionInfo").path("chargingState").asString(),
                 "step $step — chargingState 는 EVConnected 다",
             )
             assertEquals(
@@ -253,7 +253,7 @@ class TcS103CsmsTest {
         val run = runSequence(TestStations.TC_S_103_ENDED)
 
         val ended = run.transactionEvents().filter {
-            it.path("eventType").asText() == "Ended"
+            it.path("eventType").asString() == "Ended"
         }
         assertEquals(2, ended.size, "step 13 과 17")
 
@@ -268,17 +268,17 @@ class TcS103CsmsTest {
             // 출처는 Part 6 pp.1366-1369 의 TC_S_103_CSMS step 13·17 이다. 지우지 말 것.
             assertEquals(
                 "EnergyLimitReached",
-                event.path("triggerReason").asText(),
+                event.path("triggerReason").asString(),
                 "step $step — triggerReason (왜 끝났나)",
             )
             assertEquals(
                 "EVDisconnected",
-                info.path("stoppedReason").asText(),
+                info.path("stoppedReason").asString(),
                 "step $step — stoppedReason (무엇이 끊겼나)",
             )
             assertEquals(
                 "Idle",
-                info.path("chargingState").asText(),
+                info.path("chargingState").asString(),
                 "step $step — chargingState (끝난 뒤의 상태)",
             )
         }
@@ -301,7 +301,7 @@ class TcS103CsmsTest {
 
         // 이 두 트랜잭션의 Started 는 전선 위에 없었다.
         val startedIds = run.transactionEvents()
-            .filter { it.path("eventType").asText() == "Started" }
+            .filter { it.path("eventType").asString() == "Started" }
             .map { it.transactionId() }
         assertTrue(
             ConformanceScenario.TX_DISPENSED_C !in startedIds && ConformanceScenario.TX_DISPENSED_D !in startedIds,
@@ -338,8 +338,8 @@ class TcS103CsmsTest {
         val batteryOut = swapCalls[1]
         // step 11·21 원문: `eventType = BatteryIn` · `BatteryOut`. 리터럴이다 — 전사 규약 참조.
         // 둘이 뒤바뀌어도 스키마는 통과한다 — `BatterySwapEventTypeEnumType` 의 정당한 멤버다.
-        assertEquals("BatteryIn", batteryIn.path("eventType").asText(), "step 11")
-        assertEquals("BatteryOut", batteryOut.path("eventType").asText(), "step 21")
+        assertEquals("BatteryIn", batteryIn.path("eventType").asString(), "step 11")
+        assertEquals("BatteryOut", batteryOut.path("eventType").asString(), "step 21")
 
         // S02.FR.02 — 이어지는 BatterySwapRequest 는 **같은 requestId 를 써야 한다(SHALL)**.
         val requestId = assertIs<RemoteSwapStart.Accepted>(run.outcome).key.requestId.value
@@ -350,7 +350,7 @@ class TcS103CsmsTest {
         listOf(batteryIn to 11, batteryOut to 21).forEach { (call, step) ->
             assertEquals(
                 ConformanceScenario.VALID_ID_TOKEN.idToken,
-                call.path("idToken").path("idToken").asText(),
+                call.path("idToken").path("idToken").asString(),
                 "step $step — idToken",
             )
         }
@@ -484,10 +484,10 @@ class TcS103CsmsTest {
         val entry = call.path("batteryData").get(index)
         assertNotNull(entry, "batteryData[$index] 가 없다")
         assertEquals(evseId, entry.path("evseId").asInt(), "batteryData[$index].evseId")
-        assertEquals(serialNumber, entry.path("serialNumber").asText(), "batteryData[$index].serialNumber")
+        assertEquals(serialNumber, entry.path("serialNumber").asString(), "batteryData[$index].serialNumber")
         assertEquals(soC, entry.path("soC").asDouble(), "batteryData[$index].soC")
         assertEquals(soH, entry.path("soH").asDouble(), "batteryData[$index].soH")
     }
 
-    private fun JsonNode.transactionId(): String = path("transactionInfo").path("transactionId").asText()
+    private fun JsonNode.transactionId(): String = path("transactionInfo").path("transactionId").asString()
 }

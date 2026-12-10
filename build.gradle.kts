@@ -71,7 +71,7 @@ subprojects {
     apply(plugin = "com.vanniktech.maven.publish")
 
     /**
-     * ⚠️ **소비자의 Kotlin 하한을 2.1 에 묶는다.**
+     * ⚠️ **소비자의 Kotlin 하한을 2.2 에 묶는다.** (0.5.0 에서 2.1 → 2.2)
      *
      * 컴파일러를 올려도 그것이 곧 소비자에게 요구하는 버전이 되면 안 된다 — 0.x 라도 하한이
      * 소리 없이 오르면 이미 쓰는 쪽은 업그레이드할 수 없다. 메타데이터는 `languageVersion`,
@@ -80,10 +80,10 @@ subprojects {
      * 전이 의존도 같은 하한을 지켜야 한다 — coroutines 버전 주석 참조.
      */
     extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension>("kotlin") {
-        coreLibrariesVersion = "2.1.0"
+        coreLibrariesVersion = "2.2.20"
         compilerOptions {
-            languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
-            apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
+            languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_2)
+            apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_2)
         }
     }
 

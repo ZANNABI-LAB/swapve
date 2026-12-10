@@ -11,6 +11,39 @@ repository.
 
 ## [Unreleased]
 
+**Breaking.** `ocpp-core`'s public API moves from Jackson 2 to Jackson 3, and the Kotlin floor
+rises from 2.1 to 2.2. Both break callers, so they land together in one minor. `0.4.x` stays the
+line for Jackson 2 and Kotlin 2.1.
+
+### Changed
+
+- **Jackson 2 → Jackson 3** (`com.fasterxml.jackson` → `tools.jackson`, `3.1.9`). Every payload
+  type in the API — `JsonNode`, `ObjectNode`, `ObjectMapper` in `OcppFrameCodec` — is now the
+  Jackson 3 class. `3.1.9` is the line Spring Boot 4.2 manages; asking for a newer one would drag
+  a Boot application's Jackson up with it.
+- **`json-schema-validator` `2.0.8` → `3.0.9`**, the Jackson 3 line. Verdicts, error codes,
+  instance paths and keywords are unchanged across the same 12,757 generated payloads as in
+  0.4.1. 24 `errorDescription`s differ, all in the validator's own wording of a limit: it no
+  longer groups the schema's number (`at most 10,000 characters` → `at most 10000 characters`).
+- **The supported Kotlin floor is 2.2.** Language and API level 2.2, `kotlin-stdlib` `2.2.20`.
+  `kotlinx-coroutines-core` `1.10.2` → `1.11.0`, which needed exactly that. Built with Kotlin 2.5.
+  A Kotlin 2.1 project still compiled and ran against these artifacts in the release rehearsal —
+  the compiler reads metadata one version ahead — but that is not something this library keeps
+  true.
+
+### Migrating
+
+- Imports: `com.fasterxml.jackson.databind.*` → `tools.jackson.databind.*`. Annotations stay
+  `com.fasterxml.jackson.annotation.*`.
+- Renamed in Jackson 3: `asText()` → `asString()`, `textValue()` → `stringValue()`,
+  `isTextual` → `isString`, `fieldNames()` → `propertyNames()`, `textNode()` → `stringNode()`.
+  `ObjectNode.set` no longer takes a type argument.
+- ⚠️ **Kotlin: `node.map { }` no longer iterates an array.** Jackson 3 added a
+  `JsonNode.map(Function)` member that applies the function to the node itself, and a member
+  wins over the `Iterable.map` extension. It often still compiles — `values.map(JsonNode::asText)
+  .toSet()` became a `Set<Char>` here. Write `node.values().map { }`. This repository had eleven.
+- Java: Jackson 3 exceptions are unchecked, so the `try`/`catch` around `readTree` goes.
+
 ## [0.4.1] — 2026-12-10
 
 No API changes. One fix that a peer on the wire can see, and the validator moved forward under it.

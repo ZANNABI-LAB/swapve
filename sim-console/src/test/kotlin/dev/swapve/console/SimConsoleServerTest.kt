@@ -1,6 +1,6 @@
 package dev.swapve.console
 
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.databind.ObjectMapper
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -62,13 +62,13 @@ class SimConsoleServerTest {
             assertEquals(200, response.statusCode())
 
             val body = mapper.readTree(response.body())
-            assertEquals("ws://localhost:8080/ocpp", body.path("defaultCsmsUrl").asText())
+            assertEquals("ws://localhost:8080/ocpp", body.path("defaultCsmsUrl").asString())
             assertTrue(body.path("stations").isEmpty, "아무것도 안 붙였는데 스테이션이 있다")
 
             // 화면이 F1~F6 의 뜻을 따로 적지 않는다는 약속. 목록의 출처는 코드 한 곳이다.
-            val ids = body.path("faults").map { it.path("id").asText() }
+            val ids = body.path("faults").values().map { it.path("id").asString() }
             assertEquals(FaultScenario.entries.map { it.name }, ids)
-            assertTrue(body.path("faults").all { it.path("expectation").asText().isNotBlank() })
+            assertTrue(body.path("faults").all { it.path("expectation").asString().isNotBlank() })
         }
     }
 

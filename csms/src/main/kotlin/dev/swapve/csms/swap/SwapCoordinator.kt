@@ -1,7 +1,5 @@
 package dev.swapve.csms.swap
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.ObjectNode
 import dev.swapve.csms.auth.AuthorizationRegistry
 import dev.swapve.ocpp.swap.BatterySwapWire
 import dev.swapve.swap.BatteryData
@@ -16,6 +14,8 @@ import dev.swapve.swap.SwapStateMachine
 import dev.swapve.swap.SwapTransition
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.ObjectNode
 import java.time.Clock
 import java.time.Instant
 
@@ -71,7 +71,7 @@ class SwapCoordinator(
 
         ensureAuthorizationApplied(key, idToken)
 
-        val event = when (val eventType = payload.path("eventType").asText()) {
+        val event = when (val eventType = payload.path("eventType").asString()) {
             BatterySwapWire.BATTERY_IN -> SwapEvent.BatteryIn(key, idToken, batteries, at)
             BatterySwapWire.BATTERY_OUT -> SwapEvent.BatteryOut(key, idToken, batteries, at)
             BatterySwapWire.BATTERY_OUT_TIMEOUT -> SwapEvent.BatteryOutTimeout(key, at)
@@ -162,7 +162,7 @@ class SwapCoordinator(
      * 로컬 사용자 테이블의 FK 가 아니라 `(idToken, type)` 값 객체다.
      */
     private fun idTokenOf(node: JsonNode): IdToken =
-        IdToken(node.path("idToken").asText(), node.path("type").asText())
+        IdToken(node.path("idToken").asString(), node.path("type").asString())
 
     /**
      * `BatteryDataType` → 도메인 값 객체.
@@ -171,10 +171,10 @@ class SwapCoordinator(
      * 교환 완료 시 결과만 남기고 버리면 나중에 과금이 스키마 변경 없이는 불가능해진다
      *.
      */
-    private fun batteryDataOf(array: JsonNode): List<BatteryData> = array.map { item ->
+    private fun batteryDataOf(array: JsonNode): List<BatteryData> = array.values().map { item ->
         BatteryData(
             slotId = SlotId(item.path("evseId").asInt()),
-            serialNumber = item.path("serialNumber").asText(),
+            serialNumber = item.path("serialNumber").asString(),
             soC = item.path("soC").asDouble(),
             soH = item.path("soH").asDouble(),
         )

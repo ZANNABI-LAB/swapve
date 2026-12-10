@@ -167,8 +167,8 @@ class OcppSessionInboundTest {
 
         val accepted = assertIs<OcppResult.Accepted>(result.await())
         // S02.FR.04 — 재고 판정은 스테이션이 한다. CSMS 는 그 답을 그대로 받는다.
-        assertEquals("Rejected", accepted.payload.get("status").textValue())
-        assertEquals("NoBatteryAvailable", accepted.payload.get("statusInfo").get("reasonCode").textValue())
+        assertEquals("Rejected", accepted.payload.get("status").stringValue())
+        assertEquals("NoBatteryAvailable", accepted.payload.get("statusInfo").get("reasonCode").stringValue())
     }
 
     @Test

@@ -1,8 +1,8 @@
 package dev.swapve.ocpp.json
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import dev.swapve.ocpp.schema.OcppPayloadValidator
 import dev.swapve.ocpp.schema.PayloadValidation
+import tools.jackson.databind.ObjectMapper
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -266,7 +266,7 @@ class TcS104CsTest {
             )
             // step 1 원문: `reportBase = FullInventory`. 리터럴이다 — 전사 규약 참조.
             // `ConfigurationInventory` 도 `ReportBaseEnumType` 의 정당한 멤버라 스키마는 갈라내지 못한다.
-            assertEquals("FullInventory", request.path("reportBase").asText())
+            assertEquals("FullInventory", request.path("reportBase").asString())
             assertEquals(requestId, request.path("requestId").asInt())
         }
     }

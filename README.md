@@ -39,7 +39,7 @@
 > layer through `OcppSessionsAsync`, which takes an `Executor` and returns `CompletableFuture`s.
 > That is measured, not assumed: see [LAYERS §4](docs/LAYERS.md).
 >
-> **There are no generated message DTOs.** Payloads are Jackson `JsonNode` / `ObjectNode`, and
+> **There are no generated message DTOs.** Payloads are Jackson 3 `JsonNode` / `ObjectNode`, and
 > correctness is decided by the **official schema** rather than by a transcribed class. That is a
 > licensing consequence, not an oversight — the OCA schemas are CC BY-ND 4.0, so putting them into
 > code would make a derivative. You gain a validator that cannot drift from the standard; you pay
@@ -54,7 +54,9 @@ dependencies {
 }
 ```
 
-<sub>Changes between versions are in [CHANGELOG.md](CHANGELOG.md). While the major version is `0`
+<sub>**Requirements: Jackson 3 (`tools.jackson`) and, from Kotlin, Kotlin 2.2 or newer.** `0.4.x` is
+the last line on Jackson 2 (`com.fasterxml.jackson`) and Kotlin 2.1.
+Changes between versions are in [CHANGELOG.md](CHANGELOG.md). While the major version is `0`
 the public API may still change between minor versions — no consumer outside this repository has
 tested its shape yet. **`ocpp-core` prints three SLF4J warnings on first use** — the schema
 validator pulls in `slf4j-api` transitively and finds no binding. Nothing here calls SLF4J; a
@@ -316,7 +318,7 @@ The full contract and the reasoning behind it (why "no battery available" is a 2
 short index of the docs plus the handful of things a code generator gets wrong here. The three that
 matter most:
 
-- **There are no message DTO classes.** Payloads are Jackson `JsonNode`, checked against the official
+- **There are no message DTO classes.** Payloads are Jackson 3 `JsonNode`, checked against the official
   schemas by `OcppPayloadValidator`. An assistant that invents `RequestBatterySwapRequest` is guessing
 - **Kotlin uses `OcppSessions`, Java uses `OcppSessionsAsync`** — `suspend` on one side,
   `CompletableFuture` on the other

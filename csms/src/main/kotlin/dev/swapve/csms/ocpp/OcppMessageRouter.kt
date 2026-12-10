@@ -1,8 +1,5 @@
 package dev.swapve.csms.ocpp
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
-import com.fasterxml.jackson.databind.node.ObjectNode
 import dev.swapve.csms.auth.AuthorizationRegistry
 import dev.swapve.csms.auth.AuthorizationStatus
 import dev.swapve.csms.config.CsmsProperties
@@ -33,6 +30,9 @@ import dev.swapve.swap.SlotState
 import dev.swapve.swap.StationId
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.node.ObjectNode
 import java.time.Clock
 import java.time.Instant
 
@@ -526,7 +526,7 @@ class OcppMessageRouter(
     private fun objectNode(): ObjectNode = JsonNodeFactory.instance.objectNode()
 
     /** 있으면 문자열, 없거나 문자열이 아니면 `null`. */
-    private fun JsonNode.text(field: String): String? = path(field).takeIf { it.isTextual }?.asText()
+    private fun JsonNode.text(field: String): String? = path(field).takeIf { it.isString }?.asString()
 
     /**
      * 스테이션이 적어 보낸 시각. 읽을 수 없으면 **우리 시계로 대신한다.**

@@ -1,7 +1,5 @@
 package dev.swapve.console
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import dev.swapve.ocpp.session.MessageDirection
 import dev.swapve.ocpp.swap.BatterySwapWire
 import dev.swapve.station.FaultInjection
@@ -15,6 +13,8 @@ import dev.swapve.station.SwapOrder
 import dev.swapve.swap.IdToken
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import java.io.IOException
 import java.time.Instant
 import java.util.concurrent.Callable
@@ -742,7 +742,7 @@ class ControlledStation(val spec: StationSpec) : AutoCloseable {
             }
             if (decision != null) {
                 val payload = MAPPER.readTree(decision.payload).get(RESULT_PAYLOAD_INDEX)
-                if (payload.path("status").asText() == BatterySwapWire.GENERIC_REJECTED) {
+                if (payload.path("status").asString() == BatterySwapWire.GENERIC_REJECTED) {
                     note = rejectionText(payload.path("statusInfo"))
                     progress = SwapProgress.REJECTED
                     return
@@ -764,12 +764,12 @@ class ControlledStation(val spec: StationSpec) : AutoCloseable {
         simulator.eventLog.of(spec.stationId)
             .filter { it.direction == MessageDirection.INBOUND && it.action == BatterySwapWire.BATTERY_SWAP }
             .map { MAPPER.readTree(it.payload).get(RESULT_PAYLOAD_INDEX).path("customData") }
-            .firstOrNull { !it.isMissingNode && it.path("status").asText() == BatterySwapWire.GENERIC_REJECTED }
+            .firstOrNull { !it.isMissingNode && it.path("status").asString() == BatterySwapWire.GENERIC_REJECTED }
             ?.let { rejectionText(it.path("statusInfo")) }
 
     private fun rejectionText(statusInfo: JsonNode): String {
-        val reason = statusInfo.path("reasonCode").asText("")
-        val info = statusInfo.path("additionalInfo").asText("")
+        val reason = statusInfo.path("reasonCode").asString("")
+        val info = statusInfo.path("additionalInfo").asString("")
         return listOf(reason, info).filter { it.isNotBlank() }.joinToString(" — ").ifBlank { "Rejected" }
     }
 

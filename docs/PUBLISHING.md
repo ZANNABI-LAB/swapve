@@ -130,7 +130,7 @@ from `mavenLocal()`.
 dependencyResolutionManagement { repositories { mavenLocal(); mavenCentral() } }
 
 // build.gradle.kts
-plugins { kotlin("jvm") version "2.1.0"; application }
+plugins { kotlin("jvm") version "2.2.0"; application }   // the consumer floor — build.gradle.kts
 dependencies {
     implementation("io.github.zannabi-lab:ocpp-core:<version>")
     implementation("io.github.zannabi-lab:swap-domain:<version>")
