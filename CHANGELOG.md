@@ -11,6 +11,12 @@ repository.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Schema violation messages no longer follow the JVM's default locale.** They go out in the
+  CALLERROR's `errorDescription`, so a CSMS running on a Korean (or German, or Japanese) OS used
+  to answer the same violation in that language. They are now always English.
+
 ### Changed
 
 - **`json-schema-validator` `1.5.9` → `2.0.8`** in `ocpp-core`. Validation results are unchanged
