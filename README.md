@@ -7,18 +7,19 @@
 | Stars | 0 |
 | Forks | 0 |
 | Watchers | 0 |
-| Views (14d) | — |
-| Unique visitors (14d) | — |
-| Clones (14d) | — |
-| AI referral views (14d) | — |
-| Release zip downloads | 0 |
+| Views (14d) | 0 |
+| Unique visitors (14d) | 0 |
+| Clones (14d) | 15 |
+| AI referral views (14d) | 0 |
+| Release zip downloads | 2 |
 | External issues | 0 |
-| External PRs | 6 |
-| External opened (7d) | 6 |
+| External PRs | 10 |
+| External opened (7d) | 10 |
 | Days since last commit | 0 |
-| Days since last release | 100 |
+| Days since last release | 0 |
 | CI success rate (last 30) | 1 |
 | Open Dependabot PRs | 3 |
+
 
 Maven Central 다운로드는 API 가 없어 여기 없다 — Central Portal 의 통계 화면에서 본다.
 일별 원자료: `traffic-views.csv` · `traffic-clones.csv` · `referrers.csv` · `snapshots/`

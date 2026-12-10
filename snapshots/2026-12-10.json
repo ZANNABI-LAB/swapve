@@ -5,25 +5,32 @@
     "forks": 0,
     "watchers": 0
   },
-  "reach": null,
+  "reach": {
+    "views14d": 0,
+    "viewUniques14d": 0,
+    "clones14d": 15,
+    "cloneUniques14d": 13,
+    "aiReferralViews14d": 0
+  },
   "adoption": {
-    "releaseAssetDownloads": 0,
+    "releaseAssetDownloads": 2,
     "byRelease": {
-      "v0.3.0": 0
+      "v0.4.0": 1,
+      "v0.3.0": 1
     }
   },
   "engagement": {
     "externalIssues": 0,
-    "externalPrs": 6,
-    "externalOpened7d": 6
+    "externalPrs": 10,
+    "externalOpened7d": 10
   },
   "health": {
     "daysSinceLastCommit": 0,
-    "daysSinceLastRelease": 100,
-    "latestRelease": "v0.3.0",
+    "daysSinceLastRelease": 0,
+    "latestRelease": "v0.4.0",
     "ciSuccessRate30": 1,
     "openIssues": 0,
-    "openPrs": 4,
+    "openPrs": 3,
     "openDependabotPrs": 3
   }
 }
