@@ -95,7 +95,7 @@ subprojects {
         configure(
             com.vanniktech.maven.publish.KotlinJvm(
                 javadocJar = com.vanniktech.maven.publish.JavadocJar.Dokka("dokkaGeneratePublicationHtml"),
-                sourcesJar = true,
+                sourcesJar = com.vanniktech.maven.publish.SourcesJar.Sources(),
             ),
         )
 
@@ -238,7 +238,7 @@ tasks.register("auditTest") {
  * 스펙 PDF 도 `schemas/` 도 넣지 않는다. 전자는 애초에 저장소에 없고, 후자는
  * OCA 의 CC BY-ND 저작물이라 재배포 조건이 우리 라이선스와 다르다([NOTICE]).
  */
-val releaseBundle by tasks.registering(Zip::class) {
+val releaseBundle = tasks.register<Zip>("releaseBundle") {
     group = "distribution"
     description = "콘솔·시뮬레이터·CSMS 를 한 벌로 묶은 배포물 (Central 과 별개)"
 
@@ -290,7 +290,7 @@ val releaseBundle by tasks.registering(Zip::class) {
  */
 val readmeTranslations = listOf("README.md", "README.ko.md")
 
-val checkReadmeTranslationsInSync by tasks.registering {
+val checkReadmeTranslationsInSync = tasks.register("checkReadmeTranslationsInSync") {
     group = "verification"
     description = "README.md 와 README.ko.md 의 절 개수 · Maven 좌표 · 링크 대상을 대조한다"
 
@@ -388,7 +388,7 @@ val checkReadmeTranslationsInSync by tasks.registering {
  * 대조하는 것은 셋이다 — 좌표의 버전, 저장소 안을 가리키는 링크가 실제 파일인지,
  * `docs/` 의 문서가 빠짐없이 실렸는지. 문서를 하나 늘리고 여기 안 적으면 빨개진다.
  */
-val checkLlmsTxt by tasks.registering {
+val checkLlmsTxt = tasks.register("checkLlmsTxt") {
     group = "verification"
     description = "llms.txt 의 Maven 좌표 버전 · 링크 대상 · docs/ 목록을 저장소와 대조한다"
 

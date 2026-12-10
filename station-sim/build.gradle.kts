@@ -73,7 +73,7 @@ val forbiddenMainPatterns = mapOf(
     "kotlinx.serialization" to "외부 JSON 라이브러리를 쓰지 않는다 — ocpp-core 가 쓰는 것을 그대로 쓴다",
 )
 
-val checkNoForbiddenDependencies by tasks.registering {
+val checkNoForbiddenDependencies = tasks.register("checkNoForbiddenDependencies") {
     val compileClasspath = configurations.named("compileClasspath")
     val allowed = allowedCompileDependencies
     val mainSources = layout.projectDirectory.dir("src/main/kotlin").asFileTree.matching { include("**/*.kt") }

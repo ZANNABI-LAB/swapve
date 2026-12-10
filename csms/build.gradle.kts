@@ -128,7 +128,7 @@ tasks.named<Test>("test") {
  * 코드(`SwapScenario`, `FixedClockConfig` …)를 복제하거나 또 다른 공유 소스셋을 만들어야
  * 하는데, 그건 게이트를 나누려다 구조를 늘리는 일이다.
  */
-val conformanceTest by tasks.registering(Test::class) {
+val conformanceTest = tasks.register<Test>("conformanceTest") {
     group = "verification"
     description = "TC_S_102_CSMS · TC_S_103_CSMS · TC_S_104_CS 와 실패 시나리오 F1~F6 (S2·S3)"
 
@@ -158,7 +158,7 @@ val conformanceTest by tasks.registering(Test::class) {
  * 때문이다: 단위는 "부품이 맞는가", 적합성은 "표준대로 대화하는가", 감사는 "동시에 밀어넣어도
  * 장부가 맞는가".
  */
-val auditTest by tasks.registering(Test::class) {
+val auditTest = tasks.register<Test>("auditTest") {
     group = "verification"
     description = "스테이션 20대 동시 접속 후 불변식 감사 (S4)"
 
@@ -212,7 +212,7 @@ val forbiddenAssetPatterns = mapOf(
     "cdn." to "CDN 을 링크하지 않는다 — 네트워크 없이도 떠야 한다",
 )
 
-val checkNoExternalAssets by tasks.registering {
+val checkNoExternalAssets = tasks.register("checkNoExternalAssets") {
     val assets = layout.projectDirectory.dir("src/main/resources").asFileTree.matching { include("**/*.html") }
     val patterns = forbiddenAssetPatterns
 

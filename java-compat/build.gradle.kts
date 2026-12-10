@@ -15,7 +15,7 @@ dependencies {
  * 그러면 이 게이트가 조용히 무의미해지므로, 산문 대신 `check` 에 물려 기계 검증한다.
  * (`ocpp-core:checkNoFrameworkImports` 와 같은 취지다.)
  */
-val checkNoKotlinSources by tasks.registering {
+val checkNoKotlinSources = tasks.register("checkNoKotlinSources") {
     val kotlinSources = layout.projectDirectory.dir("src").asFileTree.matching { include("**/*.kt") }
     inputs.files(kotlinSources)
 

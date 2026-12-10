@@ -40,7 +40,7 @@ val forbiddenMainPatterns = mapOf(
     "System.nanoTime" to "현재 시각을 직접 조회하지 않는다 — Clock 을 주입받아라",
 )
 
-val checkNoFrameworkImports by tasks.registering {
+val checkNoFrameworkImports = tasks.register("checkNoFrameworkImports") {
     val mainSources = layout.projectDirectory.dir("src/main/kotlin").asFileTree.matching { include("**/*.kt") }
     val patterns = forbiddenMainPatterns
 
@@ -99,7 +99,7 @@ val schemaOutputDir = layout.buildDirectory.dir("generated-resources/schemas")
 /** 클래스패스에서 스키마가 놓이는 자리. `OcppSchemas.ROOT` 와 같은 문자열이어야 한다. */
 val schemaResourcePath = "dev/swapve/ocpp/schemas"
 
-val syncOcppSchemas by tasks.registering(Sync::class) {
+val syncOcppSchemas = tasks.register<Sync>("syncOcppSchemas") {
     from(schemaSourceDir) {
         include("*.json")
         into(schemaResourcePath)
