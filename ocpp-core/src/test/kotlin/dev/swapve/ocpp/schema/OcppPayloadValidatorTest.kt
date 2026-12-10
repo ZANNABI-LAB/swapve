@@ -6,6 +6,7 @@ import dev.swapve.ocpp.rpc.MessageType
 import dev.swapve.ocpp.rpc.OcppFrame
 import dev.swapve.ocpp.rpc.OcppFrameCodec
 import dev.swapve.ocpp.rpc.RpcErrorCode
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -269,6 +270,18 @@ class OcppPayloadValidatorTest {
                 RpcErrorCode.NotImplemented,
                 invalid(validator.validateCall("SwapTheBattery", mapper.createObjectNode())).errorCode,
             )
+        }
+    }
+
+    @Test
+    fun `CALLERROR 설명은 서버 OS 언어와 무관하게 영어다`() {
+        val original = Locale.getDefault()
+        Locale.setDefault(Locale.KOREAN)
+        try {
+            val result = invalid(OcppPayloadValidator().validateAgainst("AFRRSignalRequest", obj("{}")))
+            assertEquals("AFRRSignalRequest $: $: required property 'signal' not found", result.errorDescription)
+        } finally {
+            Locale.setDefault(original)
         }
     }
 }

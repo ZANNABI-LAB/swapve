@@ -10,6 +10,7 @@ import com.networknt.schema.Error as SchemaError
 import dev.swapve.ocpp.rpc.OcppFrame
 import dev.swapve.ocpp.rpc.OcppFrameCodec
 import dev.swapve.ocpp.rpc.RpcErrorCode
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -30,8 +31,12 @@ class OcppPayloadValidator {
 
     // LEGACY keeps instancePath as `$.batteryData[0].soC` — the form 1.x gave and SchemaViolation
     // documents. 2.x defaults to JSON Pointer (`/batteryData/0/soC`).
+    // ENGLISH because the message goes out in the CALLERROR: left to the JVM default, the same
+    // violation would read differently depending on the OS language of whoever runs the CSMS.
     private val registry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_6) {
-        it.schemaRegistryConfig(SchemaRegistryConfig.builder().pathType(PathType.LEGACY).build())
+        it.schemaRegistryConfig(
+            SchemaRegistryConfig.builder().pathType(PathType.LEGACY).locale(Locale.ENGLISH).build(),
+        )
     }
     private val compiled = ConcurrentHashMap<String, Schema>()
 
