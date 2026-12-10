@@ -241,9 +241,38 @@ its published artifacts, and the server we ran it in was written here, so what i
 implementation being wrong is a real outcome of interoperability testing, and it is not the same as
 our being right.
 
-**None of this is repeatable by a gate.** The runs were manual, they needed containers, and nothing
-in this repository re-runs them. They are evidence about the days they were performed, not a
-standing compatibility claim. Formal certification is a separate matter and is covered above, under
+**A fourth peer, and the first repeatable one.** In December 2026 a second JVM library turned out to
+carry a server-side Block S handler: [monta-app/library-ocpp](https://github.com/monta-app/library-ocpp)
+(Kotlin, MIT), whose `v21` module is generated from the official 2.1 schemas and **is published**
+(JitPack, `v4.0.0`). Because it can be fetched rather than rebuilt from source, the run against it lives
+in this repository — [`interop/monta`](../interop/monta/README.md) builds a minimal CSMS on that
+library and points the simulator at it — and the [Interop workflow](../.github/workflows/interop.yml)
+re-runs it on pull requests that touch the simulator or `ocpp-core`, and weekly. The verdict is taken
+from what the peer's own handlers received, not from our log.
+
+| Run | Result |
+|---|---|
+| Station-initiated swap (S01) | Completed, 42 frames. The peer's `BatterySwap` handler received `BatteryIn` and `BatteryOut` under `requestId` 1001 |
+| CSMS-initiated swap (S02) | The peer sent `RequestBatterySwap` with `requestId` 7777; the simulator answered `Accepted` and both `BatterySwap` events reached the peer under 7777 |
+| Disconnect mid-swap, reconnect, retransmit (F6) | The retransmitted `BatteryIn` was answered under its original `messageId` |
+
+Two findings came out of it, both about the peer, and reported here as observations:
+
+- **Its timestamps are not RFC 3339 outside UTC.** The OCPP 2.x serializer formats with
+  `yyyy-MM-dd'T'HH:mm:ss.SSSX`, and `X` writes a whole-hour offset as `+09` (and a half-hour one as
+  `+0530`), where RFC 3339 requires `+09:00`. The first run sent
+  `"currentTime":"2026-12-10T18:19:18.347+09"`; the simulator's schema check answered
+  `PropertyConstraintViolation` and stopped. A UTC value comes out as `Z`, which is valid — so the defect
+  is invisible on a server that runs in UTC, which is presumably why it has not surfaced. The test CSMS
+  now hands the library UTC times.
+- **It handled the retransmission twice**, exactly as the third peer did: its `BatterySwap` handler ran
+  for the original `BatteryIn` and again for the resend with the same `messageId`.
+
+**The runs above the fourth peer are not repeatable by a gate.** They were manual, they needed
+containers, and nothing in this repository re-runs them. They are evidence about the days they were
+performed, not a standing compatibility claim. The fourth peer's workflow is not a gate either — half of
+what it judges is someone else's code fetched from JitPack, so it can turn red for reasons that say
+nothing about this repository. Formal certification is a separate matter and is covered above, under
 the Battery Swap cases.
 
 **Observation is derived from the log — with three exceptions.** Nothing here is asserted against a

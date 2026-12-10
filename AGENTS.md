@@ -26,6 +26,10 @@ L1 says nothing about L2.
 the tests is green and has checked nothing. CI also runs L4–L6, which are subsets of `:csms:test`
 ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 
+`interop/monta/run.sh` runs the simulator against a CSMS built on another author's library (JDK 25,
+see [interop/monta](interop/monta/README.md)). It is not a gate: a red run there can be the peer's
+fault. Run it when you change `station-sim` or `ocpp-core`.
+
 ## Checks that fail the build
 
 These are `check*` tasks wired into `build`. When one fails, fix the cause; do not loosen the check.
