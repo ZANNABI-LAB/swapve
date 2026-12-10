@@ -65,6 +65,23 @@ subprojects {
     apply(plugin = "com.vanniktech.maven.publish")
 
     /**
+     * ⚠️ **소비자의 Kotlin 하한을 2.1 에 묶는다.**
+     *
+     * 컴파일러를 올려도 그것이 곧 소비자에게 요구하는 버전이 되면 안 된다 — 0.x 라도 하한이
+     * 소리 없이 오르면 이미 쓰는 쪽은 업그레이드할 수 없다. 메타데이터는 `languageVersion`,
+     * 쓸 수 있는 표준 라이브러리 API 는 `apiVersion`, POM 에 적히는 stdlib 은
+     * `coreLibrariesVersion` 이 정한다. 셋 중 하나라도 빠지면 하한이 샌다.
+     * 전이 의존도 같은 하한을 지켜야 한다 — coroutines 버전 주석 참조.
+     */
+    extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension>("kotlin") {
+        coreLibrariesVersion = "2.1.0"
+        compilerOptions {
+            languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
+            apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
+        }
+    }
+
+    /**
      * ★ **javadoc jar 를 Dokka 로 채운다.**
      *
      * 플러그인 기본값은 빈 jar 다 — Central 은 존재 여부만 검사하므로 그대로도 통과한다.
