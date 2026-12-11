@@ -55,6 +55,8 @@ function Install-SwapveMcp {
 
     $dir = Join-Path $home_ $version
     if (-not (Test-Path $dir)) { [IO.Compression.ZipFile]::ExtractToDirectory($bundle, $dir) }
+    # 풀고 나면 받은 번들은 쓰이지 않는다. 남겨 두면 설치할 때마다 16 MB 가 그대로 쌓여 있다.
+    Remove-Item -Force $bundle
     $jar = Join-Path $dir "server\lib\mcp-server-$version.jar"
     Write-Host "swapve MCP server $version -> $dir"
 

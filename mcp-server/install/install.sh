@@ -31,11 +31,6 @@ if [ "$major_num" -gt 0 ] && [ "$major_num" -lt 17 ]; then
 fi
 
 # 2. 받아서 버전별 폴더에 푼다.
-mkdir -p "$home_dir"
-bundle="$home_dir/swapve.mcpb"
-echo "Downloading $url"
-curl -fsSL -o "$bundle" "$url"
-
 unzip_to() {
   if command -v unzip >/dev/null 2>&1; then unzip -q -o "$1" -d "$2"
   elif command -v python3 >/dev/null 2>&1; then python3 -m zipfile -e "$1" "$2"
@@ -43,12 +38,17 @@ unzip_to() {
   fi
 }
 
+# 번들은 임시 폴더에 받는다. 풀고 나면 쓰이지 않으니, 끝날 때 임시 폴더와 함께 지워진다.
+mkdir -p "$home_dir"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-unzip_to "$bundle" "$tmp"
-version="$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$tmp/manifest.json" | head -n 1)"
+bundle="$tmp/swapve.mcpb"
+echo "Downloading $url"
+curl -fsSL -o "$bundle" "$url"
+unzip_to "$bundle" "$tmp/x"
+version="$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$tmp/x/manifest.json" | head -n 1)"
 dir="$home_dir/$version"
-if [ ! -d "$dir" ]; then mkdir -p "$dir" && cp -R "$tmp/." "$dir/"; fi
+if [ ! -d "$dir" ]; then mkdir -p "$dir" && cp -R "$tmp/x/." "$dir/"; fi
 jar="$dir/server/lib/mcp-server-$version.jar"
 echo "swapve MCP server $version -> $dir"
 echo
