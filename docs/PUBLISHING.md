@@ -172,8 +172,13 @@ rm -rf ~/.m2/repository/io/github/zannabi-lab
    changed since the previous tag, but `gradle.properties` is on that list and the version bump
    touches it — so **in practice every tag uploads**. `0.5.1` went out that way: the same library
    sources as `0.5.0`, published so the coordinates and the tools stay on one version;
-4. builds `swapve-<version>.zip`, `swapve-station-sim-<version>.zip` and `swapve-mcp-<version>.zip`
-   and attaches them to the GitHub Release.
+4. builds `swapve-<version>.zip`, `swapve-station-sim-<version>.zip`, `swapve-mcp-<version>.zip`,
+   the MCP bundle `swapve-<version>.mcpb` and its registry entry `server.json` (which carries the
+   bundle's SHA-256), and attaches them to the GitHub Release;
+5. publishes that `server.json` to the official MCP Registry as `io.github.ZANNABI-LAB/swapve`, in a
+   separate `mcp-registry` job. It signs in with GitHub Actions OIDC — the only way to publish under an
+   organization namespace without a stored token — so it needs no secret. If it fails, the Central
+   upload and the Release are unaffected; rerun the job.
 
 It only **uploads**. A person still looks at the file list and the POM in the Portal and presses
 Publish, because a published version cannot be deleted. The workflow needs five repository secrets

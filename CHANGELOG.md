@@ -15,6 +15,10 @@ repository.
 
 - `mcp-server/Dockerfile` builds the MCP server as an image (`docker build -f mcp-server/Dockerfile .`),
   for MCP directories such as Glama that start the server to check its tools.
+- An **MCP bundle**, `swapve-<version>.mcpb`, attached to every tagged release, which clients such as
+  Claude Desktop install in one step. It starts the server with `java -jar` and needs Java 17 or newer.
+- Tagged releases **publish the MCP server to the official MCP Registry** as
+  `io.github.ZANNABI-LAB/swapve`, through GitHub Actions OIDC.
 
 ## [0.5.2] — 2026-12-10
 
