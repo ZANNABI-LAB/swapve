@@ -35,6 +35,8 @@ Complete programs that the build compiles and runs on every check — copy from 
 
 - [Session, Kotlin](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/examples/src/main/kotlin/dev/swapve/examples/SessionExample.kt): a CSMS and a station over an in-memory pipe — `OcppSessions.open`, `transmit`, `receive`, `call`, and a schema violation coming back as `OcppResult.Rejected`
 - [Session, Java](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/examples/src/main/java/dev/swapve/examples/JavaSessionExample.java): the same through `OcppSessionsAsync` and `CompletableFuture`
+- [Durable event log, Kotlin](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/examples/src/main/kotlin/dev/swapve/examples/FileEventLogExample.kt): your own `OcppEventSink` that appends every frame as a JSON line to a file, with `seq` per station
+- [Validation only, Java](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/examples/src/main/java/dev/swapve/examples/JavaValidationExample.java): `OcppPayloadValidator` without a session — `Valid`, a missing required field, and an unknown action
 - [Swap state machine](https://raw.githubusercontent.com/ZANNABI-LAB/swapve/main/examples/src/main/kotlin/dev/swapve/examples/SwapDomainExample.kt): `SwapStateMachine.replay` and `transition`, with an out-of-order event returned as a value
 
 ## API reference
