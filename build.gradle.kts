@@ -320,7 +320,7 @@ tasks.register<Zip>("stationSimBundle") {
  * ./gradlew mcpbBundle mcpRegistryJson   # build/distributions/swapve-<version>.mcpb, server.json
  * ```
  *
- * 안은 `manifest.json` 과 `server/`(installDist 산출물)다. 서버는 `java -jar` 로 뜨므로 받는 쪽에
+ * 안은 `manifest.json`, 클라이언트가 확장 목록에 보여 줄 `icon.png`, `server/`(installDist 산출물)다. 서버는 `java -jar` 로 뜨므로 받는 쪽에
  * JDK 17 이상이 있어야 한다 — 매니페스트 설명에 적어 둔다. 틀은 `mcp-server/mcpb/` 에 있고 버전만
  * 채워 넣는다. `${'$'}{__dirname}` 같은 MCPB 변수와 겹치지 않게 자리표시는 `@VERSION@` 으로 쓴다.
  */
@@ -343,6 +343,7 @@ val mcpbBundle = tasks.register<Zip>("mcpbBundle") {
     archiveFileName.set("swapve-$version.mcpb")
     destinationDirectory.set(layout.buildDirectory.dir("distributions"))
     from(mcpbManifest)
+    from(layout.projectDirectory.file("mcp-server/mcpb/icon.png"))
     into("server") { from(project(":mcp-server").tasks.named("installDist")) }
     from(layout.projectDirectory.file("LICENSE"))
     from(layout.projectDirectory.file("NOTICE"))

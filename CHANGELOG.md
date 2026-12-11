@@ -11,6 +11,11 @@ repository.
 
 ## [Unreleased]
 
+### Added
+
+- The MCP server has an **icon**: the `.mcpb` bundle carries it for clients such as Claude Desktop,
+  and the MCP Registry entry points to it. Not part of the published libraries.
+
 ## [0.5.3] — 2026-12-11
 
 **No library changes.** `ocpp-core` and `swap-domain` are built from the same sources as `0.5.2`,
