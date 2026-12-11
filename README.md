@@ -300,17 +300,30 @@ An assistant can also check its work instead of guessing, through the MCP server
 It speaks stdio and offers five tools: `list_actions`, `get_schema` and `validate_payload` against the
 181 official schemas, `decode_frame` for one OCPP-J frame as it went over the wire, and `run_swap`,
 which points the station simulator at a running CSMS, runs an S01, S02 or F6 exchange and summarizes
-it — with every raw frame when it fails. Every release from 0.5.2 carries `swapve-mcp-<version>.zip`
-(about 16 MB, JDK 17). Unzip it and register the launcher with your client:
+it — with every raw frame when it fails.
+
+Install it with one line. The script checks for Java 17 or newer, downloads the latest release and
+registers the server with Claude Desktop and Claude Code, whichever it finds; restart Claude Desktop
+afterwards. Run it again to update.
+
+```powershell
+irm https://github.com/ZANNABI-LAB/swapve/releases/latest/download/install.ps1 | iex   # Windows
+```
+
+```sh
+curl -fsSL https://github.com/ZANNABI-LAB/swapve/releases/latest/download/install.sh | sh   # macOS, Linux
+```
+
+To install by hand, [swapve.mcpb](https://github.com/ZANNABI-LAB/swapve/releases/latest/download/swapve.mcpb)
+is always the latest MCP bundle, for clients that install `.mcpb` files. Each release also carries
+`swapve-mcp-<version>.zip` (about 16 MB) for any other client — unzip it and register the launcher:
 
 ```json
 { "mcpServers": { "swapve": { "command": "/path/to/swapve-mcp-<version>/bin/swapve-mcp" } } }
 ```
 
-From 0.5.3 each release also carries `swapve-<version>.mcpb`, an MCP bundle that clients such as
-Claude Desktop install in one step, and publishes the server to the official
-[MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.ZANNABI-LAB/swapve`. The bundle
-starts the server with `java -jar`, so it needs Java 17 or newer on `PATH`.
+Every way starts the server with Java, so it needs Java 17 or newer. The server is also on the official
+[MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.ZANNABI-LAB/swapve`.
 
 The server is listed on [Glama](https://glama.ai/mcp/servers/ZANNABI-LAB/swapve), where you can browse its
 tools and their quality score before installing it, and try them online in Glama's
