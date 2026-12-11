@@ -294,17 +294,30 @@ AI 도구가 추측하는 대신 직접 확인하게 할 수도 있습니다 —
 말하고 도구 다섯을 내놓습니다. 공식 스키마 181개로 확인하는 `list_actions` · `get_schema` ·
 `validate_payload`, 오간 그대로의 OCPP-J 프레임 한 줄을 푸는 `decode_frame`, 그리고 돌고 있는 CSMS 에
 스테이션 시뮬레이터를 붙여 S01 · S02 · F6 교환을 돌리고 요약해 주는 `run_swap` 입니다 — 실패하면 프레임
-원문을 전부 싣습니다. 0.5.2 부터 릴리스마다 `swapve-mcp-<version>.zip`(약 16MB, JDK 17)이 붙습니다.
-압축을 풀고 실행 파일을 클라이언트에 등록합니다:
+원문을 전부 싣습니다.
+
+설치는 한 줄입니다. 스크립트가 Java 17 이상이 있는지 보고, 최신 릴리스를 받아 Claude Desktop 과
+Claude Code 중 찾은 쪽에 서버를 등록합니다. 끝나면 Claude Desktop 을 다시 시작하세요. 다시 돌리면
+새 버전으로 바뀝니다.
+
+```powershell
+irm https://github.com/ZANNABI-LAB/swapve/releases/latest/download/install.ps1 | iex   # Windows
+```
+
+```sh
+curl -fsSL https://github.com/ZANNABI-LAB/swapve/releases/latest/download/install.sh | sh   # macOS, Linux
+```
+
+손으로 설치하려면 [swapve.mcpb](https://github.com/ZANNABI-LAB/swapve/releases/latest/download/swapve.mcpb) 가
+늘 최신 MCP 번들입니다 — `.mcpb` 파일을 설치하는 클라이언트용입니다. 그 밖의 클라이언트에는 릴리스마다 붙는
+`swapve-mcp-<version>.zip`(약 16MB)을 풀어 실행 파일을 등록합니다:
 
 ```json
 { "mcpServers": { "swapve": { "command": "/path/to/swapve-mcp-<version>/bin/swapve-mcp" } } }
 ```
 
-0.5.3 부터는 릴리스마다 Claude Desktop 같은 클라이언트가 한 번에 설치하는 MCP 번들
-`swapve-<version>.mcpb` 도 붙고, 서버가 공식 [MCP 레지스트리](https://registry.modelcontextprotocol.io) 에
-`io.github.ZANNABI-LAB/swapve` 로 올라갑니다. 번들은 서버를 `java -jar` 로 띄우므로 `PATH` 에
-Java 17 이상이 있어야 합니다.
+어느 방법이든 서버를 Java 로 띄우므로 Java 17 이상이 있어야 합니다. 서버는 공식
+[MCP 레지스트리](https://registry.modelcontextprotocol.io) 에도 `io.github.ZANNABI-LAB/swapve` 로 올라 있습니다.
 
 이 서버는 [Glama](https://glama.ai/mcp/servers/ZANNABI-LAB/swapve) 에 올라 있어, 설치하기 전에 도구 목록과
 품질 점수를 볼 수 있고, Glama 의 [MCP Inspector](https://glama.ai/mcp/inspector) 에서 아무것도 설치하지 않고

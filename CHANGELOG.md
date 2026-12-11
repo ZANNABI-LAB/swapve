@@ -13,6 +13,11 @@ repository.
 
 ### Added
 
+- **One-line install for the MCP server**: `install.ps1` (Windows) and `install.sh` (macOS, Linux),
+  attached to every release, check for Java 17, download the latest bundle and register the server
+  with Claude Desktop and Claude Code. Releases also carry `swapve.mcpb` without a version, so
+  `releases/latest/download/swapve.mcpb` always points to the newest bundle. Not part of the
+  published libraries.
 - The MCP server has an **icon**: the `.mcpb` bundle carries it for clients such as Claude Desktop,
   and the MCP Registry entry points to it. Not part of the published libraries.
 

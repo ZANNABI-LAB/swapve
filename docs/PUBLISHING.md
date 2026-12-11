@@ -174,7 +174,9 @@ rm -rf ~/.m2/repository/io/github/zannabi-lab
    sources as `0.5.0`, published so the coordinates and the tools stay on one version;
 4. builds `swapve-<version>.zip`, `swapve-station-sim-<version>.zip`, `swapve-mcp-<version>.zip`,
    the MCP bundle `swapve-<version>.mcpb` and its registry entry `server.json` (which carries the
-   bundle's SHA-256), and attaches them to the GitHub Release;
+   bundle's SHA-256), and attaches them to the GitHub Release — with a copy of the bundle named
+   `swapve.mcpb` and the install scripts `install.ps1` and `install.sh` from `mcp-server/install/`,
+   so `releases/latest/download/<name>` always serves the newest of each;
 5. publishes that `server.json` to the official MCP Registry as `io.github.ZANNABI-LAB/swapve`, in a
    separate `mcp-registry` job. It signs in with GitHub Actions OIDC — the only way to publish under an
    organization namespace without a stored token — so it needs no secret. If it fails, the Central

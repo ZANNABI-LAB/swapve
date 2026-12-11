@@ -1,0 +1,2 @@
+# 파이프로 sh 에 넘기는 설치 스크립트다. CRLF 로 체크아웃되면 macOS · Linux 에서 깨진다.
+mcp-server/install/install.sh text eol=lf
