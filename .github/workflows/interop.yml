@@ -18,6 +18,10 @@ on:
     - cron: "0 3 * * 1"
   workflow_dispatch:
 
+# 저장소를 읽기만 한다. 권한을 적지 않으면 GITHUB_TOKEN 이 저장소 기본값(쓰기 포함)을 받는다.
+permissions:
+  contents: read
+
 jobs:
   monta:
     runs-on: ubuntu-latest

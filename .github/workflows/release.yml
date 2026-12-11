@@ -33,10 +33,17 @@ on:
         type: boolean
         default: false
 
+# 기본은 읽기만이다. 쓰기가 필요한 잡만 자기 권한을 따로 적는다.
+permissions:
+  contents: read
+
 jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # GitHub Release 를 만들고 zip · .mcpb · server.json 을 붙인다.
+    permissions:
+      contents: write
 
     steps:
       # 직전 태그와 비교해야 하므로 얕은 체크아웃으로는 안 된다.
