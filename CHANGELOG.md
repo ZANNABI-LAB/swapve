@@ -11,6 +11,11 @@ repository.
 
 ## [Unreleased]
 
+### Fixed
+
+- The one-line MCP install scripts (`install.ps1`, `install.sh`) no longer leave the downloaded
+  `swapve.mcpb` (about 16 MB) next to the installed server; it is deleted once unpacked.
+
 ## [0.5.5] — 2026-12-11
 
 **No library changes.** `ocpp-core` and `swap-domain` are built from the same sources as `0.5.4`,
