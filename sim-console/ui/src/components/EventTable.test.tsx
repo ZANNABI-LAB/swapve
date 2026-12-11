@@ -55,27 +55,15 @@ describe("EventTable", () => {
 
     const table = screen.getByRole("table")
     const rows = within(table).getAllByRole("row")
-    // 1行目はヘッダー、2〜4行目がイベント
     expect(rows).toHaveLength(4)
 
-    expect(within(rows[1]).getAllByRole("cell").map(c => c.textContent)).toEqual([
-      "10",
-      "received",
-      "Heartbeat",
-      "2026-09-02T00:00:01Z",
+    const cells = rows.slice(1).map(row => within(row).getAllByRole("cell").map(c => c.textContent))
+    expect(cells).toEqual([
+      ["10", "received", "Heartbeat", "2026-09-02T00:00:01Z"],
+      ["25", "sent", "BatterySwap", "2026-09-02T00:00:05Z"],
+      ["3", "received", "BootNotification", "2026-09-02T00:00:03Z"],
     ])
-    expect(within(rows[2]).getAllByRole("cell").map(c => c.textContent)).toEqual([
-      "25",
-      "sent",
-      "BatterySwap",
-      "2026-09-02T00:00:05Z",
-    ])
-    expect(within(rows[3]).getAllByRole("cell").map(c => c.textContent)).toEqual([
-      "3",
-      "received",
-      "BootNotification",
-      "2026-09-02T00:00:03Z",
-    ])
+
   })
 
   it("calls onToggle with the new open state when <details> is toggled", () => {
