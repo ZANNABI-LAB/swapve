@@ -37,8 +37,8 @@
 
 ```kotlin
 dependencies {
-    implementation("io.github.zannabi-lab:ocpp-core:0.5.2")   // 코덱 · 스키마 검증 · 세션
-    implementation("io.github.zannabi-lab:swap-domain:0.5.2") // 교환 상태머신, 의존성 0
+    implementation("io.github.zannabi-lab:ocpp-core:0.5.3")   // 코덱 · 스키마 검증 · 세션
+    implementation("io.github.zannabi-lab:swap-domain:0.5.3") // 교환 상태머신, 의존성 0
 }
 ```
 
@@ -124,7 +124,7 @@ unzip swapve-station-sim-<version>.zip && cd swapve-station-sim-<version>
 JDK 17 만 있으면 됩니다.
 
 ```bash
-unzip swapve-0.5.2.zip && cd swapve-0.5.2
+unzip swapve-0.5.3.zip && cd swapve-0.5.3
 java -jar csms/csms.jar --csms.security.profile=NONE --csms.api.security.enabled=false   # 터미널 A
 ./station-sim/bin/station-sim --station-id CS001       # 터미널 B — 교환 1건을 완주하고 끝난다
 ./sim-console/bin/sim-console                          # 선택 — 브라우저에서 조종한다
@@ -307,7 +307,8 @@ AI 도구가 추측하는 대신 직접 확인하게 할 수도 있습니다 —
 Java 17 이상이 있어야 합니다.
 
 이 서버는 [Glama](https://glama.ai/mcp/servers/ZANNABI-LAB/swapve) 에 올라 있어, 설치하기 전에 도구 목록과
-품질 점수를 볼 수 있습니다.
+품질 점수를 볼 수 있고, Glama 의 [MCP Inspector](https://glama.ai/mcp/inspector) 에서 아무것도 설치하지 않고
+도구를 바로 써 볼 수 있습니다.
 
 [![swapve MCP server](https://glama.ai/mcp/servers/ZANNABI-LAB/swapve/badges/score.svg)](https://glama.ai/mcp/servers/ZANNABI-LAB/swapve)
 

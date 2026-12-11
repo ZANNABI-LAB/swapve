@@ -11,6 +11,11 @@ repository.
 
 ## [Unreleased]
 
+## [0.5.3] — 2026-12-11
+
+**No library changes.** `ocpp-core` and `swap-domain` are built from the same sources as `0.5.2`,
+published again so the coordinates and the tools stay on one version.
+
 ### Added
 
 - `mcp-server/Dockerfile` builds the MCP server as an image (`docker build -f mcp-server/Dockerfile .`),
@@ -311,7 +316,8 @@ resolution from Central by a consumer project — deliberately kept as a record 
 <sub>`0.0.1` and `0.1.0` link to the commit that set the version rather than to a tag: both were
 uploaded to Central without a git tag ever being created. Tagging starts at `v0.2.0`.</sub>
 
-[Unreleased]: https://github.com/ZANNABI-LAB/swapve/compare/v0.5.2...HEAD
+[Unreleased]: https://github.com/ZANNABI-LAB/swapve/compare/v0.5.3...HEAD
+[0.5.3]: https://github.com/ZANNABI-LAB/swapve/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/ZANNABI-LAB/swapve/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/ZANNABI-LAB/swapve/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/ZANNABI-LAB/swapve/compare/v0.4.1...v0.5.0
