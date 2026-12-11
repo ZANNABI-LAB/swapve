@@ -3,6 +3,7 @@
   "name": "swapve",
   "display_name": "swapve — OCPP 2.1 Battery Swap",
   "version": "@VERSION@",
+  "icon": "icon.png",
   "description": "Check OCPP 2.1 messages against the official schemas and run battery swap scenarios against your own CSMS.",
   "long_description": "Tools for writing and testing OCPP 2.1 Battery Swap (Block S) code. Validate payloads and decode OCPP-J frames against the 181 official OCA schemas instead of guessing field names, and point a station simulator at a running CSMS to run the S01, S02 or F6 swap end to end.\n\n**Requires Java 17 or newer on PATH.**",
   "author": {

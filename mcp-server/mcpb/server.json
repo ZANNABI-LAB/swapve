@@ -9,6 +9,13 @@
   },
   "websiteUrl": "https://github.com/ZANNABI-LAB/swapve#for-ai-coding-assistants",
   "version": "@VERSION@",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/ZANNABI-LAB/swapve/v@VERSION@/mcp-server/mcpb/icon.png",
+      "mimeType": "image/png",
+      "sizes": ["256x256"]
+    }
+  ],
   "packages": [
     {
       "registryType": "mcpb",
