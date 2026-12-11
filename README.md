@@ -319,7 +319,7 @@ is always the latest MCP bundle, for clients that install `.mcpb` files. Each re
 `swapve-mcp-<version>.zip` (about 16 MB) for any other client — unzip it and register the launcher:
 
 ```json
-{ "mcpServers": { "swapve": { "command": "/path/to/swapve-mcp-<version>/bin/swapve-mcp" } } }
+{ "mcpServers": { "SwapVe": { "command": "/path/to/swapve-mcp-<version>/bin/swapve-mcp" } } }
 ```
 
 Every way starts the server with Java, so it needs Java 17 or newer. The server is also on the official

@@ -11,6 +11,14 @@ repository.
 
 ## [Unreleased]
 
+### Changed
+
+- The MCP server is named **SwapVe** where clients show it: the bundle's display name, the registry
+  title, the server's own `title`, and the name the install scripts register. Running an install
+  script again replaces a server registered as `swapve` by an earlier one. The identifiers stay
+  lowercase (`swapve` in the bundle and the server info, `io.github.ZANNABI-LAB/swapve` in the
+  registry). Not part of the published libraries.
+
 ## [0.5.4] — 2026-12-11
 
 **No library changes.** `ocpp-core` and `swap-domain` are built from the same sources as `0.5.3`,

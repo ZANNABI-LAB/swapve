@@ -75,7 +75,9 @@ function run(argv) {
     if (text && text.trim()) conf = JSON.parse(text);
   }
   conf.mcpServers = conf.mcpServers || {};
-  conf.mcpServers.swapve = { command: java, args: ['-jar', jar] };
+  // 0.5.4 까지는 키가 소문자 swapve 였다. 같은 서버가 둘로 남지 않게 지우고 SwapVe 로 적는다.
+  delete conf.mcpServers.swapve;
+  conf.mcpServers.SwapVe = { command: java, args: ['-jar', jar] };
   $(JSON.stringify(conf, null, 2)).writeToFileAtomicallyEncodingError(path, true, $.NSUTF8StringEncoding, null);
 }
 JXA
@@ -86,11 +88,13 @@ fi
 # 4. Claude Code — 다시 돌리면 새 버전을 가리키도록 지우고 다시 등록한다.
 if command -v claude >/dev/null 2>&1; then
   found=1
+  # 0.5.4 까지 쓰던 소문자 이름도 함께 지워, 같은 서버가 둘로 남지 않게 한다.
   claude mcp remove swapve --scope user >/dev/null 2>&1 || true
-  if claude mcp add --scope user swapve -- "$java_bin" -jar "$jar" >/dev/null; then
+  claude mcp remove SwapVe --scope user >/dev/null 2>&1 || true
+  if claude mcp add --scope user SwapVe -- "$java_bin" -jar "$jar" >/dev/null; then
     echo "  - Claude Code: registered for your user (claude mcp list)"
   else
-    echo "  - Claude Code: registration failed; run: claude mcp add --scope user swapve -- \"$java_bin\" -jar \"$jar\""
+    echo "  - Claude Code: registration failed; run: claude mcp add --scope user SwapVe -- \"$java_bin\" -jar \"$jar\""
   fi
 fi
 

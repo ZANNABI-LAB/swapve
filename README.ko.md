@@ -313,7 +313,7 @@ curl -fsSL https://github.com/ZANNABI-LAB/swapve/releases/latest/download/instal
 `swapve-mcp-<version>.zip`(약 16MB)을 풀어 실행 파일을 등록합니다:
 
 ```json
-{ "mcpServers": { "swapve": { "command": "/path/to/swapve-mcp-<version>/bin/swapve-mcp" } } }
+{ "mcpServers": { "SwapVe": { "command": "/path/to/swapve-mcp-<version>/bin/swapve-mcp" } } }
 ```
 
 어느 방법이든 서버를 Java 로 띄우므로 Java 17 이상이 있어야 합니다. 서버는 공식
