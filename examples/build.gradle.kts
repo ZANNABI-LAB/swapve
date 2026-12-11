@@ -14,6 +14,8 @@ val examples = mapOf(
     "runSessionExample" to "dev.swapve.examples.SessionExampleKt",
     "runSwapDomainExample" to "dev.swapve.examples.SwapDomainExampleKt",
     "runJavaSessionExample" to "dev.swapve.examples.JavaSessionExample",
+    "runFileEventLogExample" to "dev.swapve.examples.FileEventLogExampleKt",
+    "runJavaValidationExample" to "dev.swapve.examples.JavaValidationExample",
 )
 
 val runExamples = tasks.register("runExamples") {
