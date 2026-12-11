@@ -11,6 +11,11 @@ repository.
 
 ## [Unreleased]
 
+## [0.5.4] — 2026-12-11
+
+**No library changes.** `ocpp-core` and `swap-domain` are built from the same sources as `0.5.3`,
+published again so the coordinates and the tools stay on one version.
+
 ### Added
 
 - **One-line install for the MCP server**: `install.ps1` (Windows) and `install.sh` (macOS, Linux),
@@ -326,7 +331,8 @@ resolution from Central by a consumer project — deliberately kept as a record 
 <sub>`0.0.1` and `0.1.0` link to the commit that set the version rather than to a tag: both were
 uploaded to Central without a git tag ever being created. Tagging starts at `v0.2.0`.</sub>
 
-[Unreleased]: https://github.com/ZANNABI-LAB/swapve/compare/v0.5.3...HEAD
+[Unreleased]: https://github.com/ZANNABI-LAB/swapve/compare/v0.5.4...HEAD
+[0.5.4]: https://github.com/ZANNABI-LAB/swapve/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/ZANNABI-LAB/swapve/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/ZANNABI-LAB/swapve/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/ZANNABI-LAB/swapve/compare/v0.5.0...v0.5.1
