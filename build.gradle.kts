@@ -312,6 +312,67 @@ tasks.register<Zip>("stationSimBundle") {
  * 압축을 풀고 `bin/swapve-mcp` 를 MCP 클라이언트 설정에 적으면 끝이다. 스테이션 시뮬레이터 zip 과
  * 따로 두는 것은 받는 사람이 다르기 때문이다 — 하나는 사람이 터미널에서, 하나는 AI 도구가 부른다.
  */
+/**
+ * ★ **MCPB 번들** — MCP 클라이언트가 내려받아 바로 설치하는 형식이고, 공식 MCP 레지스트리에 올릴
+ * 수 있는 형식이기도 하다(레지스트리는 Maven 좌표나 그냥 zip 을 받지 않는다).
+ *
+ * ```
+ * ./gradlew mcpbBundle mcpRegistryJson   # build/distributions/swapve-<version>.mcpb, server.json
+ * ```
+ *
+ * 안은 `manifest.json` 과 `server/`(installDist 산출물)다. 서버는 `java -jar` 로 뜨므로 받는 쪽에
+ * JDK 17 이상이 있어야 한다 — 매니페스트 설명에 적어 둔다. 틀은 `mcp-server/mcpb/` 에 있고 버전만
+ * 채워 넣는다. `${'$'}{__dirname}` 같은 MCPB 변수와 겹치지 않게 자리표시는 `@VERSION@` 으로 쓴다.
+ */
+val mcpbManifest = tasks.register("mcpbManifest") {
+    val template = layout.projectDirectory.file("mcp-server/mcpb/manifest.json")
+    val output = layout.buildDirectory.file("mcpb/manifest.json")
+    val v = version.toString()
+    inputs.file(template)
+    inputs.property("version", v)
+    outputs.file(output)
+    doLast {
+        output.get().asFile.writeText(template.asFile.readText().replace("@VERSION@", v))
+    }
+}
+
+val mcpbBundle = tasks.register<Zip>("mcpbBundle") {
+    group = "distribution"
+    description = "MCP 서버의 MCPB 번들 — MCP 클라이언트와 공식 레지스트리용"
+
+    archiveFileName.set("swapve-$version.mcpb")
+    destinationDirectory.set(layout.buildDirectory.dir("distributions"))
+    from(mcpbManifest)
+    into("server") { from(project(":mcp-server").tasks.named("installDist")) }
+    from(layout.projectDirectory.file("LICENSE"))
+    from(layout.projectDirectory.file("NOTICE"))
+}
+
+/**
+ * 공식 MCP 레지스트리에 올릴 `server.json`. 버전과 릴리스에 붙는 `.mcpb` 의 SHA-256 을 채운다.
+ * 릴리스 워크플로가 이 파일을 Release 에 붙이고, 같은 파일로 레지스트리에 게시한다.
+ */
+tasks.register("mcpRegistryJson") {
+    group = "distribution"
+    description = "공식 MCP 레지스트리에 올릴 server.json — 버전과 .mcpb 의 SHA-256 을 채운다"
+
+    val template = layout.projectDirectory.file("mcp-server/mcpb/server.json")
+    val bundle = mcpbBundle.flatMap { it.archiveFile }
+    val output = layout.buildDirectory.file("distributions/server.json")
+    val v = version.toString()
+    inputs.file(template)
+    inputs.file(bundle)
+    outputs.file(output)
+    doLast {
+        val sha256 = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(bundle.get().asFile.readBytes())
+            .joinToString("") { "%02x".format(it) }
+        output.get().asFile.writeText(
+            template.asFile.readText().replace("@VERSION@", v).replace("@SHA256@", sha256),
+        )
+    }
+}
+
 tasks.register<Zip>("mcpBundle") {
     group = "distribution"
     description = "MCP 서버만 담은 배포물 — AI 코딩 도구에 붙이는 사람용"

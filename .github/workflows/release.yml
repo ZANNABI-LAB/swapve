@@ -129,13 +129,16 @@ jobs:
       #   스모크는 사람이 한 번 돌려 확인한다 — 풀어서 두 CLI 의 --help 가 뜨고,
       #   csms.jar 에 시뮬레이터를 붙여 교환 1건이 완주하는지까지다.
       - name: 배포물 한 벌 만들기
-        run: ./gradlew releaseBundle stationSimBundle mcpBundle
+        run: ./gradlew releaseBundle stationSimBundle mcpBundle mcpbBundle mcpRegistryJson
 
       - name: GitHub Release 에 붙인다
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
-          files: build/distributions/swapve-*.zip
+          files: |
+            build/distributions/swapve-*.zip
+            build/distributions/swapve-*.mcpb
+            build/distributions/server.json
           fail_on_unmatched_files: true
 
       - name: 라이브러리를 건너뛰었으면 그 사실을 남긴다
@@ -165,3 +168,47 @@ jobs:
             echo "  https://repo1.maven.org/maven2/io/github/zannabi-lab/ocpp-core/${GITHUB_REF_NAME#v}/ocpp-core-${GITHUB_REF_NAME#v}.pom"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # ★ 공식 MCP 레지스트리에 MCP 서버를 게시한다. Release 에 막 붙은 server.json 을 그대로 쓴다 —
+  #   그 안의 SHA-256 은 같은 Release 에 붙은 .mcpb 에서 잰 값이다.
+  #
+  #   조직 네임스페이스(io.github.ZANNABI-LAB/*)는 GitHub Actions OIDC 로만 게시할 수 있다. 대화형
+  #   `mcp-publisher login github` 는 조직 역할을 읽지 못해 개인 네임스페이스만 받는다. OIDC 라
+  #   저장소에 둘 토큰도 없다. Central 업로드와 따로 두어, 여기가 실패해도 라이브러리 배포는 남는다.
+  mcp-registry:
+    needs: release
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.24
+    steps:
+      - name: Release 에 붙은 server.json 받기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern server.json
+
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      # 바뀔 수 있는 latest 대신 버전을 고정하고, 레지스트리 릴리스 워크플로의 Sigstore 서명을 확인한 뒤 푼다.
+      - name: mcp-publisher 받고 서명 확인
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+
+      - name: 레지스트리에 게시
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

@@ -301,6 +301,11 @@ AI 도구가 추측하는 대신 직접 확인하게 할 수도 있습니다 —
 { "mcpServers": { "swapve": { "command": "/path/to/swapve-mcp-<version>/bin/swapve-mcp" } } }
 ```
 
+0.5.3 부터는 릴리스마다 Claude Desktop 같은 클라이언트가 한 번에 설치하는 MCP 번들
+`swapve-<version>.mcpb` 도 붙고, 서버가 공식 [MCP 레지스트리](https://registry.modelcontextprotocol.io) 에
+`io.github.ZANNABI-LAB/swapve` 로 올라갑니다. 번들은 서버를 `java -jar` 로 띄우므로 `PATH` 에
+Java 17 이상이 있어야 합니다.
+
 이 서버는 [Glama](https://glama.ai/mcp/servers/ZANNABI-LAB/swapve) 에 올라 있어, 설치하기 전에 도구 목록과
 품질 점수를 볼 수 있습니다.
 

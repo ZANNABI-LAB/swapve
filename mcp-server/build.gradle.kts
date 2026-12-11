@@ -26,8 +26,17 @@ application {
 }
 
 // initialize 응답의 serverInfo.version 이 이 값을 읽는다. 없으면 "dev" 로 나간다.
+//
+// Main-Class 와 Class-Path 는 `java -jar lib/mcp-server-<version>.jar` 하나로 서버가 뜨게 한다.
+// MCPB 번들(`mcpbBundle`)은 플랫폼마다 다른 시작 스크립트(.bat 과 셸) 대신 이 한 줄을 쓴다 —
+// MCPB 클라이언트는 실행 파일 이름에 Windows 에서 .exe 를 붙이므로 .bat 을 가리킬 수 없다.
 tasks.jar {
-    manifest { attributes("Implementation-Version" to project.version) }
+    val runtimeJars = configurations.runtimeClasspath
+    manifest {
+        attributes("Implementation-Version" to project.version)
+        attributes("Main-Class" to "dev.swapve.mcp.SwapveMcpServer")
+        attributes(mapOf("Class-Path" to runtimeJars.map { files -> files.joinToString(" ") { it.name } }))
+    }
 }
 
 /**

@@ -1,0 +1,39 @@
+{
+  "manifest_version": "0.3",
+  "name": "swapve",
+  "display_name": "swapve — OCPP 2.1 Battery Swap",
+  "version": "@VERSION@",
+  "description": "Check OCPP 2.1 messages against the official schemas and run battery swap scenarios against your own CSMS.",
+  "long_description": "Tools for writing and testing OCPP 2.1 Battery Swap (Block S) code. Validate payloads and decode OCPP-J frames against the 181 official OCA schemas instead of guessing field names, and point a station simulator at a running CSMS to run the S01, S02 or F6 swap end to end.\n\n**Requires Java 17 or newer on PATH.**",
+  "author": {
+    "name": "ZANNABI LAB",
+    "url": "https://github.com/ZANNABI-LAB"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ZANNABI-LAB/swapve"
+  },
+  "homepage": "https://github.com/ZANNABI-LAB/swapve",
+  "documentation": "https://github.com/ZANNABI-LAB/swapve#for-ai-coding-assistants",
+  "support": "https://github.com/ZANNABI-LAB/swapve/issues",
+  "license": "Apache-2.0",
+  "keywords": ["ocpp", "ocpp-2.1", "ev-charging", "battery-swap", "csms", "simulator"],
+  "server": {
+    "type": "binary",
+    "entry_point": "server/lib/mcp-server-@VERSION@.jar",
+    "mcp_config": {
+      "command": "java",
+      "args": ["-jar", "${__dirname}/server/lib/mcp-server-@VERSION@.jar"]
+    }
+  },
+  "tools": [
+    { "name": "list_actions", "description": "List every OCPP 2.1 action that has an official schema" },
+    { "name": "get_schema", "description": "Return the official schema for one OCPP 2.1 message" },
+    { "name": "validate_payload", "description": "Validate a payload against its official schema" },
+    { "name": "decode_frame", "description": "Decode one OCPP-J frame and validate its payload" },
+    { "name": "run_swap", "description": "Run an S01, S02 or F6 battery swap against a running CSMS" }
+  ],
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"]
+  }
+}

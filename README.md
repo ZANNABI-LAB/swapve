@@ -307,6 +307,11 @@ it — with every raw frame when it fails. Every release from 0.5.2 carries `swa
 { "mcpServers": { "swapve": { "command": "/path/to/swapve-mcp-<version>/bin/swapve-mcp" } } }
 ```
 
+From 0.5.3 each release also carries `swapve-<version>.mcpb`, an MCP bundle that clients such as
+Claude Desktop install in one step, and publishes the server to the official
+[MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.ZANNABI-LAB/swapve`. The bundle
+starts the server with `java -jar`, so it needs Java 17 or newer on `PATH`.
+
 The server is listed on [Glama](https://glama.ai/mcp/servers/ZANNABI-LAB/swapve), where you can browse its
 tools and their quality score before installing it.
 
