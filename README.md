@@ -11,10 +11,10 @@
 | Unique visitors (14d) | 0 |
 | Clones (14d) | 15 |
 | AI referral views (14d) | 0 |
-| Release zip downloads | 61 |
+| Release zip downloads | 67 |
 | External issues | 3 |
-| External PRs | 45 |
-| External opened (7d) | 48 |
+| External PRs | 46 |
+| External opened (7d) | 49 |
 | Days since last commit | 0 |
 | Days since last release | 0 |
 | CI success rate (last 30) | 1 |
