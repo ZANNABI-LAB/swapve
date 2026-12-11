@@ -1,24 +1,24 @@
 # ZANNABI-LAB/swapve metrics
 
-2026-12-10 기준. 괄호는 7일 전 대비. 수집: `.github/workflows/metrics.yml` (main 브랜치)
+2026-12-11 기준. 괄호는 7일 전 대비. 수집: `.github/workflows/metrics.yml` (main 브랜치)
 
 | 지표 | 값 |
 |---|---|
-| Stars | 0 |
-| Forks | 0 |
+| Stars | 1 |
+| Forks | 1 |
 | Watchers | 0 |
 | Views (14d) | 0 |
 | Unique visitors (14d) | 0 |
 | Clones (14d) | 15 |
 | AI referral views (14d) | 0 |
-| Release zip downloads | 2 |
-| External issues | 0 |
-| External PRs | 10 |
-| External opened (7d) | 10 |
+| Release zip downloads | 61 |
+| External issues | 3 |
+| External PRs | 45 |
+| External opened (7d) | 48 |
 | Days since last commit | 0 |
 | Days since last release | 0 |
 | CI success rate (last 30) | 1 |
-| Open Dependabot PRs | 3 |
+| Open Dependabot PRs | 0 |
 
 
 Maven Central 다운로드는 API 가 없어 여기 없다 — Central Portal 의 통계 화면에서 본다.
