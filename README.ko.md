@@ -301,6 +301,11 @@ AI 도구가 추측하는 대신 직접 확인하게 할 수도 있습니다 —
 { "mcpServers": { "swapve": { "command": "/path/to/swapve-mcp-<version>/bin/swapve-mcp" } } }
 ```
 
+이 서버는 [Glama](https://glama.ai/mcp/servers/ZANNABI-LAB/swapve) 에 올라 있어, 설치하기 전에 도구 목록과
+품질 점수를 볼 수 있습니다.
+
+[![swapve MCP server](https://glama.ai/mcp/servers/ZANNABI-LAB/swapve/badges/score.svg)](https://glama.ai/mcp/servers/ZANNABI-LAB/swapve)
+
 KDoc 으로 만든 API 문서: [ocpp-core](https://javadoc.io/doc/io.github.zannabi-lab/ocpp-core)
 · [swap-domain](https://javadoc.io/doc/io.github.zannabi-lab/swap-domain) (javadoc.io).
 
