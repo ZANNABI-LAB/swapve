@@ -17,7 +17,7 @@ the root `build.gradle.kts`.
 ## Status
 
 **The namespace `io.github.zannabi-lab` is registered. Releases from `0.0.1` (2026-08-21) through
-`0.5.2` (2026-12-10) are on Central.**
+`0.5.3` (2026-12-11) are on Central.**
 
 > How the namespace was obtained is worth recording. Central does **not** register organization
 > namespaces automatically — the Portal only grants `io.github.<username>` for the GitHub username
