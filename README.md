@@ -37,8 +37,8 @@ Each piece stands alone; you are not expected to take all of them.
 
 ```kotlin
 dependencies {
-    implementation("io.github.zannabi-lab:ocpp-core:0.5.1")   // codec · schema validation · session
-    implementation("io.github.zannabi-lab:swap-domain:0.5.1") // the swap state machine, zero dependencies
+    implementation("io.github.zannabi-lab:ocpp-core:0.5.2")   // codec · schema validation · session
+    implementation("io.github.zannabi-lab:swap-domain:0.5.2") // the swap state machine, zero dependencies
 }
 ```
 
@@ -127,7 +127,7 @@ Every release carries `swapve-<version>.zip` with the reference CSMS, the simula
 console, already built. JDK 17 is the only requirement.
 
 ```bash
-unzip swapve-0.5.1.zip && cd swapve-0.5.1
+unzip swapve-0.5.2.zip && cd swapve-0.5.2
 java -jar csms/csms.jar --csms.security.profile=NONE --csms.api.security.enabled=false   # terminal A
 ./station-sim/bin/station-sim --station-id CS001       # terminal B — one swap, then exits
 ./sim-console/bin/sim-console                          # optional — drive it from a browser
@@ -299,9 +299,9 @@ repository starts from [AGENTS.md](AGENTS.md). The three things code generators 
 An assistant can also check its work instead of guessing, through the MCP server in `mcp-server/`.
 It speaks stdio and offers five tools: `list_actions`, `get_schema` and `validate_payload` against the
 181 official schemas, `decode_frame` for one OCPP-J frame as it went over the wire, and `run_swap`,
-which points the station simulator at a running CSMS and returns every frame of an S01, S02 or F6
-exchange. Releases after 0.5.1 carry `swapve-mcp-<version>.zip`; until then build it with
-`./gradlew :mcp-server:installDist`. Then register the launcher with your client:
+which points the station simulator at a running CSMS, runs an S01, S02 or F6 exchange and summarizes
+it — with every raw frame when it fails. Every release from 0.5.2 carries `swapve-mcp-<version>.zip`
+(about 16 MB, JDK 17). Unzip it and register the launcher with your client:
 
 ```json
 { "mcpServers": { "swapve": { "command": "/path/to/swapve-mcp-<version>/bin/swapve-mcp" } } }

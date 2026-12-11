@@ -17,6 +17,7 @@ import kotlinx.io.asSource
 import kotlinx.io.buffered
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -120,7 +121,8 @@ object SwapveMcpServer {
                 "to end: S01 (station starts the swap), S02 (waits for the CSMS to send RequestBatterySwap — trigger " +
                 "it while this runs), or F6 (drop the connection mid-swap, reconnect and resend BatteryIn with the same " +
                 "messageId). Every frame received is checked against the official schemas. Returns passed, the reason " +
-                "if not, and every frame exchanged.",
+                "if not, and a one-line-per-CALL summary of the exchange. The raw frames are included when the run " +
+                "fails, or always with include_frames.",
             inputSchema = schema(
                 required = listOf("csms_url", "scenario"),
                 "csms_url" to string("WebSocket endpoint without the station id, e.g. ws://localhost:8080/ocpp"),
@@ -130,6 +132,10 @@ object SwapveMcpServer {
                 },
                 "station_id" to string("Station identity appended to the URL. Default CS001"),
                 "password" to string("Basic auth password, if the CSMS requires one. The user name is the station id"),
+                "include_frames" to buildJsonObject {
+                    put("type", "boolean")
+                    put("description", "Return every raw frame even when the run passes. Default false: a passing run is tens of KB")
+                },
                 "timeout_seconds" to buildJsonObject {
                     put("type", "integer")
                     put("description", "Give up after this many seconds. Default 120")
@@ -148,6 +154,7 @@ object SwapveMcpServer {
                     stationId = request.optionalString("station_id"),
                     password = request.optionalString("password"),
                     timeout = timeout.seconds,
+                    includeFrames = (request.arguments?.get("include_frames") as? JsonPrimitive)?.booleanOrNull ?: false,
                 ),
             )
         }
