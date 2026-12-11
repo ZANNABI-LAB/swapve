@@ -37,8 +37,8 @@
 
 ```kotlin
 dependencies {
-    implementation("io.github.zannabi-lab:ocpp-core:0.5.3")   // 코덱 · 스키마 검증 · 세션
-    implementation("io.github.zannabi-lab:swap-domain:0.5.3") // 교환 상태머신, 의존성 0
+    implementation("io.github.zannabi-lab:ocpp-core:0.5.4")   // 코덱 · 스키마 검증 · 세션
+    implementation("io.github.zannabi-lab:swap-domain:0.5.4") // 교환 상태머신, 의존성 0
 }
 ```
 
@@ -124,7 +124,7 @@ unzip swapve-station-sim-<version>.zip && cd swapve-station-sim-<version>
 JDK 17 만 있으면 됩니다.
 
 ```bash
-unzip swapve-0.5.3.zip && cd swapve-0.5.3
+unzip swapve-0.5.4.zip && cd swapve-0.5.4
 java -jar csms/csms.jar --csms.security.profile=NONE --csms.api.security.enabled=false   # 터미널 A
 ./station-sim/bin/station-sim --station-id CS001       # 터미널 B — 교환 1건을 완주하고 끝난다
 ./sim-console/bin/sim-console                          # 선택 — 브라우저에서 조종한다
