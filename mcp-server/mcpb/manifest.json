@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.3",
   "name": "swapve",
-  "display_name": "swapve — OCPP 2.1 Battery Swap",
+  "display_name": "SwapVe — OCPP 2.1 Battery Swap",
   "version": "@VERSION@",
   "icon": "icon.png",
   "description": "Check OCPP 2.1 messages against the official schemas and run battery swap scenarios against your own CSMS.",

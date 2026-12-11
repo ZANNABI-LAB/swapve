@@ -34,7 +34,7 @@ import kotlin.time.Duration.Companion.seconds
  * 안 된다. 시뮬레이터의 진행 기록은 도구 결과에 실어 돌려준다.
  *
  * ```json
- * { "mcpServers": { "swapve": { "command": "/path/to/swapve-mcp-<version>/bin/swapve-mcp" } } }
+ * { "mcpServers": { "SwapVe": { "command": "/path/to/swapve-mcp-<version>/bin/swapve-mcp" } } }
  * ```
  */
 object SwapveMcpServer {
@@ -61,7 +61,7 @@ object SwapveMcpServer {
     /** 도구 다섯을 단 서버. 전송은 붙이지 않는다 — 시험이 다른 전송으로 붙일 수 있게. */
     fun create(tools: SwapveTools): Server {
         val server = Server(
-            Implementation(name = "swapve", version = version()),
+            Implementation(name = "swapve", version = version(), title = "SwapVe"),
             ServerOptions(capabilities = ServerCapabilities(tools = ServerCapabilities.Tools(listChanged = false))),
         )
 

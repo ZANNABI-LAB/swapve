@@ -80,8 +80,11 @@ function Install-SwapveMcp {
             if (-not $json.PSObject.Properties['mcpServers']) {
                 $json | Add-Member -NotePropertyName mcpServers -NotePropertyValue (New-Object PSObject)
             }
+            # 0.5.4 까지는 키가 소문자 swapve 였다. PSObject 의 속성 이름은 대소문자를 가리지 않으므로
+            # 예전 키를 먼저 지워야 새 키가 SwapVe 로 적힌다.
             $entry = [pscustomobject]@{ command = $java; args = @('-jar', $jar) }
-            $json.mcpServers | Add-Member -NotePropertyName swapve -NotePropertyValue $entry -Force
+            $json.mcpServers.PSObject.Properties.Remove('SwapVe')
+            $json.mcpServers | Add-Member -NotePropertyName SwapVe -NotePropertyValue $entry
             Copy-Item $config "$config.bak" -Force
             [IO.File]::WriteAllText($config, ($json | ConvertTo-Json -Depth 32), (New-Object Text.UTF8Encoding($false)))
             $done += "Claude Desktop: added to $config (restart Claude Desktop to load it)"
@@ -90,11 +93,13 @@ function Install-SwapveMcp {
 
     # 4. Claude Code — 다시 돌리면 새 버전을 가리키도록 지우고 다시 등록한다.
     if (Get-Command claude -ErrorAction SilentlyContinue) {
+        # 0.5.4 까지 쓰던 소문자 이름도 함께 지워, 같은 서버가 둘로 남지 않게 한다.
         cmd /c 'claude mcp remove swapve --scope user >nul 2>&1'
-        $argv = @('mcp', 'add', '--scope', 'user', 'swapve', '--', $java, '-jar', $jar)
+        cmd /c 'claude mcp remove SwapVe --scope user >nul 2>&1'
+        $argv = @('mcp', 'add', '--scope', 'user', 'SwapVe', '--', $java, '-jar', $jar)
         & claude @argv | Out-Null
         if ($LASTEXITCODE -eq 0) { $done += 'Claude Code: registered for your user (claude mcp list)' }
-        else { $done += "Claude Code: registration failed; run: claude mcp add --scope user swapve -- `"$java`" -jar `"$jar`"" }
+        else { $done += "Claude Code: registration failed; run: claude mcp add --scope user SwapVe -- `"$java`" -jar `"$jar`"" }
     }
 
     Write-Host ''
