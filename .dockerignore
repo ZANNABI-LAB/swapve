@@ -1,0 +1,8 @@
+# 이미지 빌드에 필요 없는 것 — 로컬 빌드 산출물과 런타임 데이터, UI 의 node_modules.
+**/build/
+**/.gradle/
+**/node_modules/
+.kotlin/
+data/
+docs/spec/
+.git/

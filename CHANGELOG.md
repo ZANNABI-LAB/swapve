@@ -11,6 +11,11 @@ repository.
 
 ## [Unreleased]
 
+### Added
+
+- `mcp-server/Dockerfile` builds the MCP server as an image (`docker build -f mcp-server/Dockerfile .`),
+  for MCP directories such as Glama that start the server to check its tools.
+
 ## [0.5.2] — 2026-12-10
 
 **No library changes.** `ocpp-core` and `swap-domain` are built from the same sources as `0.5.1`,
