@@ -1,6 +1,6 @@
 # ZANNABI-LAB/swapve metrics
 
-2026-12-15 기준. 괄호는 7일 전 대비. 수집: `.github/workflows/metrics.yml` (main 브랜치)
+2026-12-16 기준. 괄호는 7일 전 대비. 수집: `.github/workflows/metrics.yml` (main 브랜치)
 
 | 지표 | 값 |
 |---|---|
@@ -11,12 +11,12 @@
 | Unique visitors (14d) | 4 |
 | Clones (14d) | 952 |
 | AI referral views (14d) | 0 |
-| Release zip downloads | 92 |
+| Release zip downloads | 95 |
 | External issues | 3 |
 | External PRs | 46 |
 | External opened (7d) | 49 |
 | Days since last commit | 4 |
-| Days since last release | 4 |
+| Days since last release | 5 |
 | CI success rate (last 30) | 1 |
 | Open Dependabot PRs | 0 |
 
