@@ -175,6 +175,36 @@ class TcS104CsTest {
     }
 
     /**
+     * **사후 검증 — `TxCtrlr` 의 시작·종료 지점이 실려 있다** (정오표 2026-11).
+     *
+     * 값만이 아니라 속성과 특성까지 본다. 기댓값은 전부 리터럴이다 — `MemberList` 대신
+     * `OptionList` 를 실어도 스키마는 통과한다.
+     */
+    @Test
+    fun `보고에 TxStartPoint 와 TxStopPoint 가 읽기 전용 EVConnected 로 들어 있다`() {
+        withStation(TestStations.TC_S_104_TX_POINTS) { simulator, stationId ->
+            requestFullInventory(simulator, stationId)
+            val reported = simulator.notifyReports().flatMap { it.path("reportData").values() }
+
+            listOf("TxStartPoint", "TxStopPoint").forEach { name ->
+                val entry = reported.single {
+                    it.path("component").path("name").asString() == "TxCtrlr" &&
+                        it.path("variable").path("name").asString() == name
+                }
+
+                val attribute = entry.path("variableAttribute").values().single()
+                assertEquals("Actual", attribute.path("type").asString(), name)
+                assertEquals("EVConnected", attribute.path("value").asString(), name)
+                assertEquals("ReadOnly", attribute.path("mutability").asString(), name)
+
+                val characteristics = entry.path("variableCharacteristics")
+                assertEquals("MemberList", characteristics.path("dataType").asString(), name)
+                assertEquals("EVConnected", characteristics.path("valuesList").asString(), name)
+            }
+        }
+    }
+
+    /**
      * ★ **재조립한 값이 스테이션의 실제 값과 같다.**
      *
      * 대조 상대를 `GetVariables` 의 답으로 삼는다. 시뮬레이터의 내부 상태를 들여다보면

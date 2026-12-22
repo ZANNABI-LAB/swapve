@@ -27,6 +27,7 @@ object TestStations {
     const val TC_S_104_VARS = "CS-TC-S-104-VARS"
     const val TC_S_104_VALUES = "CS-TC-S-104-VALUES"
     const val TC_S_104_CASE = "CS-TC-S-104-CASE"
+    const val TC_S_104_TX_POINTS = "CS-TC-S-104-TX-POINTS"
     const val TC_S_104_SCHEMA = "CS-TC-S-104-SCHEMA"
 
     const val F1_NO_BATTERY = "CS-F1-NO-BATTERY"
@@ -56,6 +57,7 @@ object TestStations {
         TC_S_104_VARS,
         TC_S_104_VALUES,
         TC_S_104_CASE,
+        TC_S_104_TX_POINTS,
         TC_S_104_SCHEMA,
         F1_NO_BATTERY,
         F2_OUT_TIMEOUT,

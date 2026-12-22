@@ -212,6 +212,16 @@ class SimDeviceModel(
                 )
             }
 
+        // 트랜잭션을 언제 열고 닫는지는 이 시뮬레이터에 박힌 동작이다. 설정을 받아들이면 값만
+        // 바뀌고 동작은 그대로라, 보고가 거짓이 된다.
+        isTxCtrlr(ref) ->
+            VariableWrite(
+                ref,
+                VariableStatus.REJECTED,
+                reasonCode = REASON_READ_ONLY,
+                additionalInfo = "transaction start and stop points are fixed on this station: $ref",
+            )
+
         // IdToken 은 임의의 문자열이다. **빈 문자열도 정상**이다 — "설정하지 않음"을 뜻한다
         // (TC_S_103_CSMS 의 전제조건이 그 상태다).
         else -> null
@@ -237,7 +247,7 @@ class SimDeviceModel(
     private fun percentOrNull(value: String): Int? = value.toIntOrNull()?.takeIf { it in 0..100 }
 
     private fun isKnownComponent(ref: VariableRef): Boolean =
-        ref.component.equals(DeviceModelVariables.COMPONENT_BATTERY_SWAP_CTRLR, ignoreCase = true)
+        ref.component.equals(DeviceModelVariables.COMPONENT_BATTERY_SWAP_CTRLR, ignoreCase = true) || isTxCtrlr(ref)
 
     private fun isCartridge(ref: VariableRef): Boolean =
         ref.component.equals(DeviceModelVariables.COMPONENT_BATTERY_CARTRIDGE, ignoreCase = true)
@@ -312,6 +322,18 @@ class SimDeviceModel(
         /** `MaxSoc` 이 설정돼 있지 않을 때의 상한. 충전은 100% 까지 가능하다고 본다. */
         const val DEFAULT_MAX_SOC = 100
 
+        /**
+         * 배터리가 꽂히면 트랜잭션을 열고, 빠지면 닫는다 (S04.FR.08/09).
+         *
+         * `TC_S_104_CS` 의 사후 검증이 재고에서 이 둘을 `EVConnected` · 읽기 전용으로 찾는다.
+         */
+        const val TX_POINT_EV_CONNECTED = "EVConnected"
+
+        val TX_START_POINT = VariableRef("TxCtrlr", "TxStartPoint")
+        val TX_STOP_POINT = VariableRef("TxCtrlr", "TxStopPoint")
+
+        fun isTxCtrlr(ref: VariableRef): Boolean = ref.component.equals(TX_START_POINT.component, ignoreCase = true)
+
         // statusInfo.reasonCode 는 20자 제한이다 (공식 스키마). 짧게 둔다.
         const val REASON_SOC_ORDER = "MaxSocBelowTarget"
         const val REASON_INVALID_VALUE = "InvalidValue"
@@ -338,6 +360,8 @@ class SimDeviceModel(
                 // In-Out 도 함께 싣는다: "보고하지 않음"과 "In-Out 이다"를 받는 쪽이
                 // 구분할 수 없으면, 순서를 아는 유일한 수단이 메시지 순서 추측이 된다.
                 DeviceModelVariables.swapOrder() to config.swapOrder.wireValue,
+                TX_START_POINT to TX_POINT_EV_CONNECTED,
+                TX_STOP_POINT to TX_POINT_EV_CONNECTED,
             ),
             slotIds = config.slots.map { it.slotId },
             batteryAt = batteryAt,

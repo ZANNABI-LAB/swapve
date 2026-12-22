@@ -266,7 +266,8 @@ internal object SimPayloads {
     }
 
     /**
-     * `BatteryCartridge` 와 `SwapOrder` 는 **관측되는 값**이라 읽기 전용이다.
+     * `BatteryCartridge` 와 `SwapOrder` 는 **관측되는 값**이라, `TxCtrlr` 의 시작·종료 지점은
+     * 이 스테이션에 고정된 동작이라 읽기 전용이다.
      *
      * 같은 판정이 `SimDeviceModel.write` 에도 있다. 거기서는 거부의 근거이고 여기서는 그
      * 사실의 보고다 — 둘이 어긋나면 "설정할 수 있다고 보고해 놓고 거부하는" 스테이션이 된다.
@@ -277,6 +278,8 @@ internal object SimPayloads {
 
         ref.variable.equals(DeviceModelVariables.VARIABLE_SWAP_ORDER, ignoreCase = true) ->
             BatterySwapWire.MUTABILITY_READ_ONLY
+
+        SimDeviceModel.isTxCtrlr(ref) -> BatterySwapWire.MUTABILITY_READ_ONLY
 
         else -> BatterySwapWire.MUTABILITY_READ_WRITE
     }
@@ -308,6 +311,12 @@ internal object SimPayloads {
                     // 이 열거형 하나뿐이라 리터럴로 적지 않는다.
                     put("dataType", BatterySwapWire.DATA_TYPE_OPTION_LIST)
                     put("valuesList", SwapOrder.entries.joinToString(",") { it.wireValue })
+                }
+
+                // MemberList 도 valuesList 가 필수다. 할 줄 아는 지점은 하나뿐이라 그것만 적는다.
+                SimDeviceModel.isTxCtrlr(ref) -> {
+                    put("dataType", DATA_TYPE_MEMBER_LIST)
+                    put("valuesList", SimDeviceModel.TX_POINT_EV_CONNECTED)
                 }
 
                 // 남은 것은 전부 퍼센트다 — TargetSoC · MaxSoc · 카트리지의 SoC/SoH.
@@ -392,6 +401,9 @@ internal object SimPayloads {
             }
         }
     }
+
+    /** `DataEnumType` — 값이 `valuesList` 의 부분집합이다. */
+    private const val DATA_TYPE_MEMBER_LIST = "MemberList"
 
     private fun node(): ObjectNode = JsonNodeFactory.instance.objectNode()
 }

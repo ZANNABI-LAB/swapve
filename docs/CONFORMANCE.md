@@ -70,9 +70,10 @@ this project's bar for passing.
 > notification now comes before it. The CSMS accepts either value and either order.
 >
 > `TcS104CsTest` covers the inventory steps. The `SetVariables` steps of that case
-> (`TargetSoc` / `MaxSoc`) are checked separately, with other values, in `SimDeviceModelTest`; its
-> post-scenario check that the inventory lists `TxCtrlr.TxStartPoint` and `TxStopPoint` is **not
-> met** — the simulator does not report those two variables.
+> (`TargetSoc` / `MaxSoc`) are checked separately, with other values, in `SimDeviceModelTest`. The
+> post-scenario check that the inventory lists `TxCtrlr.TxStartPoint` and `TxStopPoint` is covered:
+> the simulator reports both as read-only `EVConnected`, because opening a transaction on insertion
+> and closing it on removal is fixed behaviour, not a setting.
 >
 > `TC_S_104_CS` **reverses the system under test** relative to the other two — the simulator is
 > tested in the CS role, and the CSMS acts as the Test System: it asks for
