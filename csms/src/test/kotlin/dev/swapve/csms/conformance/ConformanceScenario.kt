@@ -60,7 +60,7 @@ object ConformanceScenario {
      */
     val VALID_ID_TOKEN = IdToken("RFID-0001", "ISO14443")
 
-    // ------------------------------------------------------------------ 슬롯 (step 5/9/11/21)
+    // ------------------------------------------------------------------ 슬롯 (step 5/7/13)
 
     /** 헌 배터리가 들어갈 빈 슬롯 — 스펙의 `evseId` · `evseId2`. */
     const val EVSE_A = 1
@@ -73,18 +73,18 @@ object ConformanceScenario {
     val INSERT_SLOTS = listOf(EVSE_A, EVSE_B)
     val DISPENSE_SLOTS = listOf(EVSE_C, EVSE_D)
 
-    /** Tool validation (step 5/9): `evse.connectorId = 1`. */
+    /** Tool validation (step 5): `evse.connectorId = 1`. */
     const val CONNECTOR_ID = 1
 
-    // ------------------------------------------------------------------ 충전 트랜잭션 (step 5/9/13/17)
+    // ------------------------------------------------------------------ 충전 트랜잭션 (step 5/11)
 
     /**
      * 스펙이 지정한 트랜잭션 식별자들.
      *
      * ### ★ `-1`/`-2` 와 `-3`/`-4` 의 차이가 이 케이스의 함정이다 (읽을 것 5)
      *
-     * - `…-3` / `…-4` — **입고** 배터리의 충전. step 5/9 에서 **시작**된다.
-     * - `…-1` / `…-2` — **반출** 배터리의 충전. 이 시나리오 **이전에** 시작됐고 step 13/17 에서
+     * - `…-3` / `…-4` — **입고** 배터리의 충전. step 5 에서 **시작**된다.
+     * - `…-1` / `…-2` — **반출** 배터리의 충전. 이 시나리오 **이전에** 시작됐고 step 11 에서
      *   **종료만** 온다.
      *
      * 즉 CSMS 는 **자기가 시작을 본 적 없는 트랜잭션의 종료**를 받는다. 거기서 폭발하면 안 된다.
@@ -94,18 +94,18 @@ object ConformanceScenario {
     const val TX_INSERTED_A = "111-222-333-444-3"
     const val TX_INSERTED_B = "111-222-333-444-4"
 
-    // ------------------------------------------------------------------ 배터리 (step 11/21)
+    // ------------------------------------------------------------------ 배터리 (step 7/13)
 
-    /** step 11 `batteryData[0]` — `{evseId, serialNumber:1234, soC:23, soH:85}`. */
+    /** step 7 `batteryData[0]` — `{evseId, serialNumber:1234, soC:23, soH:85}`. */
     val INCOMING_A = SimBattery(serialNumber = "1234", soC = 23.0, soH = 85.0)
 
-    /** step 11 `batteryData[1]` — `{evseId2, serialNumber:5678, soC:45, soH:87}`. */
+    /** step 7 `batteryData[1]` — `{evseId2, serialNumber:5678, soC:45, soH:87}`. */
     val INCOMING_B = SimBattery(serialNumber = "5678", soC = 45.0, soH = 87.0)
 
-    /** step 21 `batteryData[0]` — `{evseId3, serialNumber:4321, soC:80, soH:95}`. */
+    /** step 13 `batteryData[0]` — `{evseId3, serialNumber:4321, soC:80, soH:95}`. */
     val DISPENSED_C = SimBattery(serialNumber = "4321", soC = 80.0, soH = 95.0)
 
-    /** step 21 `batteryData[1]` — `{evseId4, serialNumber:8765, soC:85, soH:78}`. */
+    /** step 13 `batteryData[1]` — `{evseId4, serialNumber:8765, soC:85, soH:78}`. */
     val DISPENSED_D = SimBattery(serialNumber = "8765", soC = 85.0, soH = 78.0)
 
     val INCOMING = listOf(INCOMING_A, INCOMING_B)

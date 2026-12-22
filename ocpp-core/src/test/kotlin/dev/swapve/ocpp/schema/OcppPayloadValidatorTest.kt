@@ -33,7 +33,7 @@ class OcppPayloadValidatorTest {
         return validation
     }
 
-    /** TC_S_103_CSMS step 11 — 배터리 2개 세트가 공식 테스트다. */
+    /** TC_S_103_CSMS step 7 — 배터리 2개 세트가 공식 테스트다. */
     private val batteryInPayload = obj(
         """
         {
@@ -56,7 +56,7 @@ class OcppPayloadValidatorTest {
     }
 
     @Test
-    fun `TC_S_103_CSMS step 21 의 BatteryOut 페이로드도 통과한다`() {
+    fun `TC_S_103_CSMS step 13 의 BatteryOut 페이로드도 통과한다`() {
         // 출고 슬롯(C,D)은 입고 슬롯(A,B)과 다르다 — 적합성 케이스에서 읽어낸 것
         val payload = obj(
             """

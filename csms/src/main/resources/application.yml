@@ -78,7 +78,7 @@ csms:
   # **비어 있으면 배터리를 식별하지 않는다** — 근거는 BatteryRegistry KDoc.
   # 실제 배터리 등록 절차는 아직 없다 — 인가 토큰 목록과 같은 성격의 시드 목록이다.
   known-battery-serials:
-    # 공식 적합성 케이스 TC_S_103_CSMS 가 지정한 일련번호 (Part 6 step 11/21)
+    # 공식 적합성 케이스 TC_S_103_CSMS 가 지정한 일련번호 (Part 6 step 7/13)
     - "1234"
     - "5678"
     - "4321"

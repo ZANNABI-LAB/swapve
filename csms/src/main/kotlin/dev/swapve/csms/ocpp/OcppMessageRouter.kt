@@ -267,9 +267,9 @@ class OcppMessageRouter(
      * M6 은 *"`NoAuthorization` 은 애초에 인가가 아니므로 대상이 아니다"* 라고 판단해
      * `idToken` 이 있을 때만 실었다. **그 판단이 틀렸다.**
      *
-     * `TC_S_103_CSMS` step 5/9/13/17 의 요청은 전부 `idToken.type = NoAuthorization` 에
+     * `TC_S_103_CSMS` step 5·11 의 요청은 전부 `idToken.type = NoAuthorization` 에
      * `idToken.idToken = ""` 이다. 인가 대상이 아니다. 그런데 같은 케이스의 Tool validation 은
-     * **step 6/10/14/18 응답의 `idTokenInfo.status` 가 `Accepted`** 이길 요구한다
+     * **step 6·12 응답의 `idTokenInfo.status` 가 `Accepted`** 이길 요구한다
      * (Part 6 p.1366–1369, 적합성 케이스의 함정). "토큰이 없으니 생략한다"가 자연스러운 구현이고,
      * 그러면 적합성에 떨어진다.
      *
@@ -404,7 +404,7 @@ class OcppMessageRouter(
      * ### 입고(`BatteryIn`)에서만 붙인다
      *
      * 반출되는 배터리는 이미 트랜잭션이 `Ended` 로 닫힌 뒤에 `BatteryOut` 이 온다
-     * (`TC_S_103_CSMS` step 13 → 21). 닫힌 트랜잭션에 뒤늦게 신원을 붙이는 것은
+     * (`TC_S_103_CSMS` step 11 → 13). 닫힌 트랜잭션에 뒤늦게 신원을 붙이는 것은
      * 기록을 고치는 일이라 하지 않는다 — 그 배터리가 무엇이었는지는 **교환 기록**에
      * `serialNumber`·`soC`·`soH` 로 온전히 남아 있다.
      *

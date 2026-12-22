@@ -92,7 +92,7 @@ class OcppSessionInboundTest {
     fun `알 수 없는 메시지 타입은 회신 없이 무시되고 세션은 정상이다`() = runTest {
         val connection = TestConnection()
 
-        // Part 4 §4.1.3 + errata 2026-06 §4.1 — 메시지 전체를 무시한다. CALLERROR 도 보내지 않는다.
+        // Part 4 §4.1.3 + errata 2026-11 §4.1 — 메시지 전체를 무시한다. CALLERROR 도 보내지 않는다.
         connection.session.receive("""[99,"m1","BatterySwap",{}]""")
         advanceUntilIdle()
         assertTrue(connection.sent.isEmpty(), "미지의 메시지 타입에 회신하면 안 된다")

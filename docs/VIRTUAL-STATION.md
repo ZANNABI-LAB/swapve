@@ -70,7 +70,7 @@ All 24 public functions and 7 public properties of `StationSimulator`, with noth
 | `boot()` | a charging transaction opens on every occupied slot | `BootNotification` → `NotifyEvent` per slot → `SecurityEventNotification(StartupOfTheDevice)` → `TransactionEvent(Started)` per occupied slot |
 | `reboot()` | connection drops; every slot's transaction id, `seqNo`, and suspension are cleared — **batteries stay put** | disconnect, reconnect, then the boot sequence with `LocalReset` and `ResetOrReboot`, opening **new** transaction ids (S04.FR.11) |
 | `insertBatteries()` | `config.insertSlots` gain `config.incomingBatteries`; a transaction opens per slot | `NotifyEvent(Occupied)` + `TransactionEvent(Started)` per slot, then one `BatterySwap(BatteryIn)` carrying the whole set |
-| `removeBatteries()` | `config.dispenseSlots` lose their batteries; their transactions close | `TransactionEvent(Ended)` + `NotifyEvent(Available)` per slot, then one `BatterySwap(BatteryOut)` — note the order is the reverse of insertion, per `TC_S_103_CSMS` |
+| `removeBatteries()` | `config.dispenseSlots` lose their batteries; their transactions close | `NotifyEvent(Available)` + `TransactionEvent(Ended, EVCommunicationLost)` per slot, then one `BatterySwap(BatteryOut)` — the order `TC_S_103_CSMS` has since the errata; the original text had the two reversed |
 | `advanceCharging(slotId, byPercent)` | the battery's SoC rises by `byPercent`, capped at `BatterySwapCtrlr.MaxSoc`; at the cap the slot becomes suspended | `TransactionEvent(Updated, MeterValuePeriodic)` with measurand `SoC`; on reaching the cap, one more with `EnergyLimitReached` / `SuspendedEVSE`. The transaction stays **open** |
 
 ### Reports — say something, change nothing

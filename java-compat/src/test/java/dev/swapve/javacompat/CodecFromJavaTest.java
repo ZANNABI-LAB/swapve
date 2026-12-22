@@ -75,7 +75,7 @@ class CodecFromJavaTest {
     }
 
     @Test
-    @DisplayName("모르는 메시지 타입은 Ignored 로 온다 (errata 2026-06 §4.1)")
+    @DisplayName("모르는 메시지 타입은 Ignored 로 온다 (errata 2026-11 §4.1)")
     void unknownMessageTypeIsIgnored() {
         OcppFrameCodec codec = new OcppFrameCodec(mapper);
 

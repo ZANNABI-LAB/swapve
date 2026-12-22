@@ -19,10 +19,10 @@ enum class RpcErrorCode {
     /**
      * An unsupported Message Type Number.
      *
-     * ⚠️ **Deprecated by errata 2026-06 §4.3.** From 2.1 an unknown message type is ignored
+     * ⚠️ **Deprecated by errata 2026-11 §4.3.** From 2.1 an unknown message type is ignored
      * silently. The constant stays for receive-side compatibility, but **is never sent**.
      */
-    @Deprecated("errata 2026-06 §4.3 — an unknown message type is ignored, not answered with CALLERROR")
+    @Deprecated("errata 2026-11 §4.3 — an unknown message type is ignored, not answered with CALLERROR")
     MessageTypeNotSupported,
 
     /** The requested Action is not known by the receiver. */

@@ -25,7 +25,7 @@ package dev.swapve.ocpp.swap
  * `WireContractTest` reads the official schemas and compares every constant below against them,
  * so most of this file is verified on each build rather than trusted:
  *
- * - **36 values** are members of a schema `enum`. A value the standard does not define cannot
+ * - **37 values** are members of a schema `enum`. A value the standard does not define cannot
  *   survive here.
  * - **12 values** are action names, checked by the existence of their `…Request` and `…Response`
  *   schema files. A typo would otherwise be rejected as `NotImplemented` forever.
@@ -120,18 +120,26 @@ object BatterySwapWire {
     /**
      * `TriggerReasonEnumType` — a charging limit was reached.
      *
-     * ### ★ This is also the triggerReason when removing a battery ends the transaction
+     * The transaction stays open; it is reported as `Updated`. Removing the battery is a different
+     * event with a different reason — see [TRIGGER_REASON_EV_COMMUNICATION_LOST].
+     */
+    const val TRIGGER_REASON_ENERGY_LIMIT_REACHED = "EnergyLimitReached"
+
+    /**
+     * `TriggerReasonEnumType` — removing a battery ended its charging transaction.
      *
-     * That is what Part 6 `TC_S_103_CSMS` steps 13 and 17 say. An earlier design **guessed**
-     * `EVCommunicationLost` here and was corrected against the text; the guessed constant was
-     * deleted outright, because a constant left lying around gets used again.
+     * ### ★ The specification changed its mind here
+     *
+     * Part 6 `TC_S_103_CSMS` originally printed `EnergyLimitReached` for this event. The errata
+     * (2026-02 entry, §6.3.23 of errata 2026-11) replaced it with `EVCommunicationLost`. A station
+     * built against the original text still sends the old value, and a CSMS should accept both.
      *
      * Ending a transaction demands three values **separately**: why it ended (`triggerReason`),
      * what disconnected ([STOPPED_REASON_EV_DISCONNECTED]), and the state afterwards
      * ([CHARGING_STATE_IDLE]). All three are valid enum members on their own, so **schema
      * validation cannot catch a wrong one.**
      */
-    const val TRIGGER_REASON_ENERGY_LIMIT_REACHED = "EnergyLimitReached"
+    const val TRIGGER_REASON_EV_COMMUNICATION_LOST = "EVCommunicationLost"
 
     /**
      * `TriggerReasonEnumType` — a periodic meter report (S04.FR.04).
