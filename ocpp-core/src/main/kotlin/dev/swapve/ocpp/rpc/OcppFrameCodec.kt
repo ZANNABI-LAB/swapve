@@ -19,7 +19,7 @@ sealed interface DecodeOutcome {
     /**
      * A Message Type Number outside the table. **Ignore the whole message.**
      *
-     * Part 4 §4.1.3 with errata 2026-06 §4.1/§4.3 — from 2.1 this is not answered with
+     * Part 4 §4.1.3 with errata 2026-11 §4.1/§4.3 — from 2.1 this is not answered with
      * `MessageTypeNotSupported` (that code is deprecated). The rule exists so that a future
      * OCPP adding a type does not break this receiver.
      */

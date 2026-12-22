@@ -11,6 +11,20 @@ repository.
 
 ## [Unreleased]
 
+### Added
+
+- `BatterySwapWire.TRIGGER_REASON_EV_COMMUNICATION_LOST` — the `triggerReason` for the
+  `TransactionEvent(Ended)` a removed battery causes, as Part 6 `TC_S_103_CSMS` reads since the
+  errata (errata 2026-11 §6.3.23). `TRIGGER_REASON_ENERGY_LIMIT_REACHED` stays, for reaching
+  `MaxSoc`; **if you used it to close a transaction on removal, switch to the new constant.**
+
+### Changed
+
+- The simulator follows the same erratum: removing a battery now sends `NotifyEvent(Available)`
+  first and then `TransactionEvent(Ended)` with `EVCommunicationLost`. Before, the order was reversed
+  and the reason was `EnergyLimitReached`. Not part of the published libraries.
+- The published jars still need only Java 17; CI now also runs the tests on Java 25.
+
 ### Fixed
 
 - The one-line MCP install scripts (`install.ps1`, `install.sh`) no longer leave the downloaded

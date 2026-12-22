@@ -34,6 +34,9 @@ import kotlin.test.assertTrue
 /**
  * ★★★ **`TC_S_103_CSMS` — Remote Start, 배터리 충분** (Part 6 p.1366–1369, UC S02·S03·S04)
  *
+ * 단계 번호와 값은 **정오표 2026-11 §6.3.23** 이 고친 판을 따른다. 배터리마다 풀어 적었던 22단계가
+ * 반복 표기로 14단계가 됐고, 반출의 `triggerReason` 과 순서가 바뀌었다.
+ *
  * **성공 기준 S2 이자 이 프로젝트의 최종 합격 기준** (적합성).
  *
  * 전제조건: **`BatterySwapCtrlr.Idtoken` 은 설정하지 않는다.** 그래서 충전 트랜잭션이
@@ -45,47 +48,36 @@ import kotlin.test.assertTrue
  *  3. 시험계 → 슬롯 상태 변경 알림          4. CSMS 응답
  *  5. 시험계 → TransactionEvent(Started, CablePluggedIn, EVConnected, evse=A, tx=…-3)
  *  6. CSMS  → TransactionEventResponse
- *  7. 시험계 → 슬롯 상태 변경 알림          8. CSMS 응답
- *  9. 시험계 → TransactionEvent(Started, …, evse=B, tx=…-4)
- * 10. CSMS  → TransactionEventResponse
- * 11. 시험계 → BatterySwap(BatteryIn, requestId, batteryData 2건)
- * 12. CSMS  → BatterySwapResponse                              (배터리 2개 세트 반출)
- * 13. 시험계 → TransactionEvent(Ended, EnergyLimitReached, Idle, EVDisconnected, tx=…-1)
- * 14. CSMS  → TransactionEventResponse
- * 15. 시험계 → 슬롯 상태 변경 알림         16. CSMS 응답
- * 17. 시험계 → TransactionEvent(Ended, …, tx=…-2)
- * 18. CSMS  → TransactionEventResponse
- * 19. 시험계 → 슬롯 상태 변경 알림         20. CSMS 응답
- * 21. 시험계 → BatterySwap(BatteryOut, 같은 requestId, batteryData 2건)
- * 22. CSMS  → BatterySwapResponse
+ *     (3~6 을 넣은 배터리마다 반복 — 두 번째는 evse=B, tx=…-4)
+ *  7. 시험계 → BatterySwap(BatteryIn, requestId, batteryData 2건)
+ *  8. CSMS  → BatterySwapResponse                              (배터리 2개 세트 반출)
+ *  9. 시험계 → 슬롯 상태 변경 알림         10. CSMS 응답
+ * 11. 시험계 → TransactionEvent(Ended, EVCommunicationLost, Idle, EVDisconnected, tx=…-1)
+ * 12. CSMS  → TransactionEventResponse
+ *     (9~12 를 뺀 배터리마다 반복 — 두 번째는 tx=…-2)
+ * 13. 시험계 → BatterySwap(BatteryOut, 같은 requestId, batteryData 2건)
+ * 14. CSMS  → BatterySwapResponse
  * ```
  *
  * **Tool validation — CSMS 가 통과해야 하는 것:**
  * ```
  * Step 1           RequestBatterySwapRequest  — requestId 존재, idToken.idToken = valid_idtoken
- * Step 6/10/14/18  TransactionEventResponse   — idTokenInfo.status must be Accepted
- * Step 12/22       BatterySwapResponse        — 회신 사실 자체
+ * Step 6/12        TransactionEventResponse   — idTokenInfo.status must be Accepted
  * ```
  *
  * ### 이 케이스가 잡아내는 함정 4가지
  *
- * 1. **무인가 요청인데 응답에는 `idTokenInfo` 가 있어야 한다.** step 5/9/13/17 은
+ * 1. **무인가 요청인데 응답에는 `idTokenInfo` 가 있어야 한다.** step 5·11 은
  *    `idToken.type = NoAuthorization` 에 `idToken.idToken = ""` 다 — 인가 대상이 아니다.
- *    그런데 step 6/10/14/18 응답에는 `idTokenInfo.status = Accepted` 를 요구한다.
+ *    그런데 step 6·12 응답에는 `idTokenInfo.status = Accepted` 를 요구한다.
  *    스키마상 `idTokenInfo` 는 **선택 필드**라 **스키마 검증으로는 절대 잡히지 않는다.**
- * 2. **종료 사건은 세 값을 각각 요구한다** — `triggerReason=EnergyLimitReached` ·
+ * 2. **종료 사건은 세 값을 각각 요구한다** — `triggerReason=EVCommunicationLost` ·
  *    `stoppedReason=EVDisconnected` · `chargingState=Idle`. 셋 다 enum 으로는 유효해서
- * 역시 스키마가 잡지 못한다 (M7 정정).
+ * 역시 스키마가 잡지 못한다.
  * 3. **시작 시점의 `chargingState` 는 `EVConnected` 이지 `Charging` 이 아니다**
  *    (`TxStartPoint = EVConnected`, S04.FR.08).
  * 4. **CSMS 는 자기가 시작을 본 적 없는 트랜잭션의 종료를 받는다.** 반출 배터리의
  *    tx `…-1`/`…-2` 는 이 시나리오 이전에 시작됐다. 거기서 폭발하면 안 된다.
- *
- * ### 스펙 오타 주의
- *
- * `TC_S_103_CSMS` 의 Tool validation Step 1 은 `Message: RequestBatterySwapResponse` 라
- * 적고 **요청 필드**(`requestId`, `idToken.idToken`)를 나열한다. 같은 자리의
- * `TC_S_102_CSMS` 는 `RequestBatterySwapRequest` 다. **Request 가 맞다.**
  */
 @Tag("conformance")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -111,13 +103,13 @@ class TcS103CsmsTest {
     // ------------------------------------------------------------------ 전 시퀀스
 
     @Test
-    fun `TC_S_103_CSMS — 22단계 전 시퀀스를 완주한다`() {
+    fun `TC_S_103_CSMS — 14단계 전 시퀀스를 완주한다`() {
         val run = runSequence(TestStations.TC_S_103)
 
         // step 2 — 스테이션이 받아들였고, 교환이 열렸다.
         val accepted = assertIs<RemoteSwapStart.Accepted>(run.outcome, "개시가 받아들여지지 않았다: ${run.outcome}")
 
-        // step 11 + 21 이 끝나면 교환은 균형 있게 완료된다 (COMPLETED 불변식).
+        // step 7 + 13 이 끝나면 교환은 균형 있게 완료된다 (COMPLETED 불변식).
         val transaction = assertNotNull(swaps.find(StationId(run.stationId), accepted.key.requestId.value))
         val completed = assertIs<SwapTransaction.Completed>(transaction, "교환이 완료되지 않았다: $transaction")
         assertEquals(2, completed.batteriesIn.size, "배터리 2개 세트가 들어와야 한다")
@@ -157,7 +149,7 @@ class TcS103CsmsTest {
         assertEquals("Accepted", response.path("status").asString())
     }
 
-    // ------------------------------------------------------------------ ★★ Tool validation: step 6/10/14/18
+    // ------------------------------------------------------------------ ★★ Tool validation: step 6/12
 
     /**
      * ★ **함정 1 — 이 프로젝트에서 스키마가 잡아 주지 않는 유일한 종류의 실패다.**
@@ -171,15 +163,15 @@ class TcS103CsmsTest {
      * 아래 두 기댓값은 리터럴이다 — [ConformanceScenario] 의 전사 규약.
      */
     @Test
-    fun `step 6·10·14·18 — 무인가 TransactionEvent 에도 응답의 idTokenInfo_status 가 Accepted 다`() {
+    fun `step 6·12 — 무인가 TransactionEvent 에도 응답의 idTokenInfo_status 가 Accepted 다`() {
         val run = runSequence(TestStations.TC_S_103_IDTOKENINFO)
 
         val requests = run.records.stationSent().filter { it.action == BatterySwapWire.TRANSACTION_EVENT }
         val responses = run.records.stationReceived().filter { it.action == BatterySwapWire.TRANSACTION_EVENT }
 
-        // step 5·9·13·17 네 건 (Started 2 + Ended 2).
-        assertEquals(4, requests.size, "TransactionEvent 는 네 건이어야 한다 (step 5·9·13·17)")
-        assertEquals(4, responses.size, "TransactionEventResponse 도 네 건이어야 한다 (step 6·10·14·18)")
+        // step 5·11 이 배터리마다 반복돼 네 건 (Started 2 + Ended 2).
+        assertEquals(4, requests.size, "TransactionEvent 는 네 건이어야 한다 (step 5·11 × 2)")
+        assertEquals(4, responses.size, "TransactionEventResponse 도 네 건이어야 한다 (step 6·12 × 2)")
 
         // 전제 확인 — 요청은 전부 **인가 대상이 아니다.**
         requests.forEach { record ->
@@ -196,7 +188,7 @@ class TcS103CsmsTest {
 
         // ★ 그런데도 응답에는 idTokenInfo.status = Accepted 가 있어야 한다.
         responses.forEachIndexed { index, record ->
-            val step = listOf(6, 10, 14, 18)[index]
+            val step = listOf(6, 6, 12, 12)[index]
             val info = record.resultPayload().path("idTokenInfo")
             assertTrue(info.isObject, "step $step — idTokenInfo 가 없다: ${record.payload}")
             assertEquals(
@@ -207,10 +199,10 @@ class TcS103CsmsTest {
         }
     }
 
-    // ------------------------------------------------------------------ step 5/9
+    // ------------------------------------------------------------------ step 5
 
     @Test
-    fun `step 5·9 — 시작 사건은 CablePluggedIn 과 EVConnected 이고 evse_connectorId 가 1 이다`() {
+    fun `step 5 — 시작 사건은 CablePluggedIn 과 EVConnected 이고 evse_connectorId 가 1 이다`() {
         val run = runSequence(TestStations.TC_S_103_STARTED)
 
         // 필터의 값도 리터럴이다. `TX_STARTED` 를 Ended 로 뒤집으면 발신과 필터가 같이 바뀌어
@@ -219,11 +211,11 @@ class TcS103CsmsTest {
         val started = run.transactionEvents().filter {
             it.path("eventType").asString() == "Started"
         }
-        assertEquals(2, started.size, "step 5 와 9")
+        assertEquals(2, started.size, "step 5 는 배터리마다 한 번이다")
 
         started.forEachIndexed { index, event ->
-            val step = listOf(5, 9)[index]
-            // step 5·9 원문: `triggerReason = CablePluggedIn`. 리터럴이다 — 전사 규약 참조.
+            val step = "5 (${index + 1}번째 배터리)"
+            // step 5 원문: `triggerReason = CablePluggedIn`. 리터럴이다 — 전사 규약 참조.
             assertEquals("CablePluggedIn", event.path("triggerReason").asString(), "step $step")
             // ★ 함정 3 — EVConnected 이지 Charging 이 아니다 (TxStartPoint = EVConnected, S04.FR.08).
             // 함정을 적어 두고 기댓값으로 우리 상수를 쓰면 그 함정을 못 잡는다. 함정 2 가 그랬다(`0d9faea`).
@@ -239,35 +231,35 @@ class TcS103CsmsTest {
             )
         }
 
-        // step 5 는 evse=A / tx=…-3, step 9 는 evse=B / tx=…-4
+        // 첫 배터리는 evse=A / tx=…-3, 둘째는 evse=B / tx=…-4
         assertEquals(ConformanceScenario.EVSE_A, started[0].path("evse").path("id").asInt())
         assertEquals(ConformanceScenario.TX_INSERTED_A, started[0].transactionId())
         assertEquals(ConformanceScenario.EVSE_B, started[1].path("evse").path("id").asInt())
         assertEquals(ConformanceScenario.TX_INSERTED_B, started[1].transactionId())
     }
 
-    // ------------------------------------------------------------------ step 13/17
+    // ------------------------------------------------------------------ step 11
 
     @Test
-    fun `step 13·17 — 종료 사건은 EnergyLimitReached · Idle · EVDisconnected 세 값을 각각 싣는다`() {
+    fun `step 11 — 종료 사건은 EVCommunicationLost · Idle · EVDisconnected 세 값을 각각 싣는다`() {
         val run = runSequence(TestStations.TC_S_103_ENDED)
 
         val ended = run.transactionEvents().filter {
             it.path("eventType").asString() == "Ended"
         }
-        assertEquals(2, ended.size, "step 13 과 17")
+        assertEquals(2, ended.size, "step 11 은 배터리마다 한 번이다")
 
         ended.forEachIndexed { index, event ->
-            val step = listOf(13, 17)[index]
+            val step = "11 (${index + 1}번째 배터리)"
             val info = event.path("transactionInfo")
 
-            // ★ 함정 2 — 초기 설계는 triggerReason 자리를 EVCommunicationLost 로 추정했다.
+            // ★ 함정 2 — triggerReason 은 원문이 EnergyLimitReached 였고 정오표가 고쳤다.
             // 아래 셋은 **리터럴**이다. `BatterySwapWire` 를 기댓값으로 쓰면 상수로 만든 값을
             // 같은 상수와 견주는 꼴이라, 값을 잘못 고쳐도 시험이 초록으로 남는다. 실제로 그랬다 —
-            // 상수를 EVCommunicationLost 로 되돌려도 게이트 6개가 전부 통과했다(2026-08-27 실측).
-            // 출처는 Part 6 pp.1366-1369 의 TC_S_103_CSMS step 13·17 이다. 지우지 말 것.
+            // 상수를 다른 값으로 바꿔도 게이트 6개가 전부 통과했다(2026-08-27 실측).
+            // 출처는 정오표 2026-11 §6.3.23 의 TC_S_103_CSMS step 11 이다. 지우지 말 것.
             assertEquals(
-                "EnergyLimitReached",
+                "EVCommunicationLost",
                 event.path("triggerReason").asString(),
                 "step $step — triggerReason (왜 끝났나)",
             )
@@ -283,7 +275,7 @@ class TcS103CsmsTest {
             )
         }
 
-        // step 13 은 tx=…-1, step 17 은 tx=…-2
+        // 첫 배터리는 tx=…-1, 둘째는 tx=…-2
         assertEquals(ConformanceScenario.TX_DISPENSED_C, ended[0].transactionId())
         assertEquals(ConformanceScenario.TX_DISPENSED_D, ended[1].transactionId())
     }
@@ -323,31 +315,31 @@ class TcS103CsmsTest {
         assertIs<SwapTransaction.Completed>(swaps.find(station, accepted.key.requestId.value))
     }
 
-    // ------------------------------------------------------------------ step 11/21 · 12/22
+    // ------------------------------------------------------------------ step 7/13 · 8/14
 
     @Test
-    fun `step 11·21 — 배터리 2개 세트가 스펙 원문의 값으로 오간다`() {
+    fun `step 7·13 — 배터리 2개 세트가 스펙 원문의 값으로 오간다`() {
         val run = runSequence(TestStations.TC_S_103_BATTERIES)
 
         val swapCalls = run.records.stationSent()
             .filter { it.action == BatterySwapWire.BATTERY_SWAP }
             .map { it.callPayload() }
-        assertEquals(2, swapCalls.size, "step 11 과 21")
+        assertEquals(2, swapCalls.size, "step 7 과 13")
 
         val batteryIn = swapCalls[0]
         val batteryOut = swapCalls[1]
-        // step 11·21 원문: `eventType = BatteryIn` · `BatteryOut`. 리터럴이다 — 전사 규약 참조.
+        // step 7·13 원문: `eventType = BatteryIn` · `BatteryOut`. 리터럴이다 — 전사 규약 참조.
         // 둘이 뒤바뀌어도 스키마는 통과한다 — `BatterySwapEventTypeEnumType` 의 정당한 멤버다.
-        assertEquals("BatteryIn", batteryIn.path("eventType").asString(), "step 11")
-        assertEquals("BatteryOut", batteryOut.path("eventType").asString(), "step 21")
+        assertEquals("BatteryIn", batteryIn.path("eventType").asString(), "step 7")
+        assertEquals("BatteryOut", batteryOut.path("eventType").asString(), "step 13")
 
         // S02.FR.02 — 이어지는 BatterySwapRequest 는 **같은 requestId 를 써야 한다(SHALL)**.
         val requestId = assertIs<RemoteSwapStart.Accepted>(run.outcome).key.requestId.value
-        assertEquals(requestId, batteryIn.path("requestId").asInt(), "step 11 requestId")
-        assertEquals(requestId, batteryOut.path("requestId").asInt(), "step 21 requestId — 승계돼야 한다")
+        assertEquals(requestId, batteryIn.path("requestId").asInt(), "step 7 requestId")
+        assertEquals(requestId, batteryOut.path("requestId").asInt(), "step 13 requestId — 승계돼야 한다")
 
-        // idToken.idToken = valid_idtoken (step 11/21 원문)
-        listOf(batteryIn to 11, batteryOut to 21).forEach { (call, step) ->
+        // idToken.idToken = valid_idtoken (step 7/13 원문)
+        listOf(batteryIn to 7, batteryOut to 13).forEach { (call, step) ->
             assertEquals(
                 ConformanceScenario.VALID_ID_TOKEN.idToken,
                 call.path("idToken").path("idToken").asString(),
@@ -355,26 +347,26 @@ class TcS103CsmsTest {
             )
         }
 
-        // step 11: {evseId=A, sn=1234, soC=23, soH=85}, {evseId2=B, sn=5678, soC=45, soH=87}
+        // step 7: {evseId=A, sn=1234, soC=23, soH=85}, {evseId2=B, sn=5678, soC=45, soH=87}
         assertBattery(batteryIn, 0, ConformanceScenario.EVSE_A, "1234", 23.0, 85.0)
         assertBattery(batteryIn, 1, ConformanceScenario.EVSE_B, "5678", 45.0, 87.0)
 
-        // step 21: {evseId3=C, sn=4321, soC=80, soH=95}, {evseId4=D, sn=8765, soC=85, soH=78}
+        // step 13: {evseId3=C, sn=4321, soC=80, soH=95}, {evseId4=D, sn=8765, soC=85, soH=78}
         assertBattery(batteryOut, 0, ConformanceScenario.EVSE_C, "4321", 80.0, 95.0)
         assertBattery(batteryOut, 1, ConformanceScenario.EVSE_D, "8765", 85.0, 78.0)
     }
 
     @Test
-    fun `step 12·22 — BatterySwapResponse 로 회신한다`() {
+    fun `step 8·14 — BatterySwapResponse 로 회신한다`() {
         val run = runSequence(TestStations.TC_S_103_ACK)
 
         val responses = run.records.stationReceived().filter { it.action == BatterySwapWire.BATTERY_SWAP }
-        assertEquals(2, responses.size, "step 12 와 22 — 두 번 회신해야 한다")
+        assertEquals(2, responses.size, "step 8 과 14 — 두 번 회신해야 한다")
 
-        // Tool validation 은 **회신 사실 자체**만 요구한다. 빈 응답이 정상이다
+        // 스펙은 **회신 사실 자체**만 적는다. 빈 응답이 정상이다
         // ("Empty response by CSMS to confirm receipt").
         responses.forEachIndexed { index, record ->
-            val step = listOf(12, 22)[index]
+            val step = listOf(8, 14)[index]
             assertTrue(record.resultPayload().isObject, "step $step — 응답이 객체가 아니다")
             // 이 시나리오의 배터리는 전부 등록된 것이라 customData 거부가 붙지 않는다 (F3 는 별도 시험).
             assertTrue(
@@ -389,8 +381,8 @@ class TcS103CsmsTest {
     /**
      * **오간 메시지의 순서가 스펙 시퀀스와 같다.**
      *
-     * 개별 필드가 다 맞아도 순서가 다르면 다른 대화다. 특히 step 13→15 (트랜잭션 종료가
-     * 슬롯 알림보다 **먼저**) 는 투입 쪽 step 3→5 와 뒤집혀 있어 틀리기 쉽다.
+     * 개별 필드가 다 맞아도 순서가 다르면 다른 대화다. 특히 step 9→11 (슬롯 알림이
+     * 트랜잭션 종료보다 **먼저**) 은 원문에서 반대였던 것을 정오표가 뒤집은 자리다.
      */
     @Test
     fun `오간 메시지 순서가 스펙 시퀀스와 같다`() {
@@ -409,18 +401,18 @@ class TcS103CsmsTest {
                 // step 3·5 — 슬롯 알림 → 트랜잭션 시작 (슬롯 A)
                 BatterySwapWire.NOTIFY_EVENT,
                 BatterySwapWire.TRANSACTION_EVENT,
-                // step 7·9 — 슬롯 알림 → 트랜잭션 시작 (슬롯 B)
+                // step 3·5 반복 (슬롯 B)
                 BatterySwapWire.NOTIFY_EVENT,
                 BatterySwapWire.TRANSACTION_EVENT,
-                // step 11 — BatteryIn
+                // step 7 — BatteryIn
                 BatterySwapWire.BATTERY_SWAP,
-                // step 13·15 — 트랜잭션 종료 → 슬롯 알림 (슬롯 C). **투입과 순서가 뒤집혀 있다.**
-                BatterySwapWire.TRANSACTION_EVENT,
+                // step 9·11 — 슬롯 알림 → 트랜잭션 종료 (슬롯 C)
                 BatterySwapWire.NOTIFY_EVENT,
-                // step 17·19 — 트랜잭션 종료 → 슬롯 알림 (슬롯 D)
                 BatterySwapWire.TRANSACTION_EVENT,
+                // step 9·11 반복 (슬롯 D)
                 BatterySwapWire.NOTIFY_EVENT,
-                // step 21 — BatteryOut
+                BatterySwapWire.TRANSACTION_EVENT,
+                // step 13 — BatteryOut
                 BatterySwapWire.BATTERY_SWAP,
             ),
             fromStep2,
@@ -465,7 +457,7 @@ class TcS103CsmsTest {
                 // step 1·2 — CSMS 가 개시하고 스테이션이 Accepted 로 답한다.
                 val outcome = remoteSwapStarter.start(StationId(stationId), ConformanceScenario.VALID_ID_TOKEN)
 
-                // step 3~22 — awaitRemoteStart 는 이미 완료돼 있어 곧바로 이어진다.
+                // step 3~14 — awaitRemoteStart 는 이미 완료돼 있어 곧바로 이어진다.
                 it.runRemoteSwap()
 
                 SequenceRun(stationId, outcome, it.eventLog.of(stationId))

@@ -77,7 +77,7 @@ class OcppFrameCodecTest {
 
     @Test
     fun `TC_S_103_CSMS 의 BatterySwap CALL 을 왕복한다`() {
-        // TC_S_103_CSMS step 11 — 배터리 2개 세트가 공식 테스트다
+        // TC_S_103_CSMS step 7 — 배터리 2개 세트가 공식 테스트다
         val text = """[2,"${'$'}wapVe0000001","BatterySwap",""" +
             """{"eventType":"BatteryIn","requestId":42,"idToken":{"idToken":"1234","type":"ISO14443"},""" +
             """"batteryData":[{"evseId":1,"serialNumber":"1234","soC":23,"soH":85},""" +
@@ -117,7 +117,7 @@ class OcppFrameCodecTest {
 
     @Test
     fun `표에 없는 메시지 타입은 CALLERROR 가 아니라 무시다`() {
-        // errata 2026-06 §4.1·§4.3 — MessageTypeNotSupported 는 deprecated
+        // errata 2026-11 §4.1·§4.3 — MessageTypeNotSupported 는 deprecated
         assertEquals(DecodeOutcome.Ignored(7), codec.decode("""[7,"id","Whatever",{}]"""))
         assertEquals(DecodeOutcome.Ignored(1), codec.decode("""[1,"id",{}]"""))
     }

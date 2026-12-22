@@ -87,6 +87,7 @@ class WireContractTest {
             BatterySwapWire.TRIGGER_REASON_CABLE_PLUGGED_IN,
             BatterySwapWire.TRIGGER_REASON_CHARGING_STATE_CHANGED,
             BatterySwapWire.TRIGGER_REASON_ENERGY_LIMIT_REACHED,
+            BatterySwapWire.TRIGGER_REASON_EV_COMMUNICATION_LOST,
             BatterySwapWire.TRIGGER_REASON_METER_VALUE_PERIODIC,
         ).forEach { assertInEnum(it, "TransactionEventRequest", "TriggerReasonEnumType") }
     }

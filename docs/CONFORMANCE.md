@@ -64,6 +64,16 @@ this project's bar for passing.
 | `TC_S_103_CSMS` | Remote start — the full swap sequence (a two-battery set) | ✅ `TcS103CsmsTest` |
 | `TC_S_104_CS` | Full device-model inventory report (`GetBaseReport(FullInventory)`) | ✅ `TcS104CsTest` |
 
+> These follow Part 6 **as corrected by errata 2026-11**. For `TC_S_103_CSMS` (§6.3.23) that changed
+> two things the simulator puts on the wire when a battery is removed: the closing
+> `TransactionEvent` carries `EVCommunicationLost` instead of `EnergyLimitReached`, and the slot
+> notification now comes before it. The CSMS accepts either value and either order.
+>
+> `TcS104CsTest` covers the inventory steps. The `SetVariables` steps of that case
+> (`TargetSoc` / `MaxSoc`) are checked separately, with other values, in `SimDeviceModelTest`; its
+> post-scenario check that the inventory lists `TxCtrlr.TxStartPoint` and `TxStopPoint` is **not
+> met** — the simulator does not report those two variables.
+>
 > `TC_S_104_CS` **reverses the system under test** relative to the other two — the simulator is
 > tested in the CS role, and the CSMS acts as the Test System: it asks for
 > `GetBaseReport(FullInventory)` and reassembles the `NotifyReport` messages, which arrive split,
@@ -106,10 +116,10 @@ scope.
 
 Everything above is this repository checking itself. The CSMS and the simulator are built on the
 **same `ocpp-core`**, so a defect in core shows up symmetrically on both sides and the end-to-end
-tests stay green. `EnergyLimitReached` was once guessed as `EVCommunicationLost`, and every test
-passed, because both ends read the same wrong constant. That is the failure mode this section is
-about, and it is worth being precise about which layers have an outside referee and which only have
-a stand-in.
+tests stay green. The `triggerReason` for a removed battery was once a guess that contradicted the
+Part 6 text of the time, and every test passed, because both ends read the same constant. That is
+the failure mode this section is about, and it is worth being precise about which layers have an
+outside referee and which only have a stand-in.
 
 | Layer | External referee | What stands in for one |
 |---|---|---|

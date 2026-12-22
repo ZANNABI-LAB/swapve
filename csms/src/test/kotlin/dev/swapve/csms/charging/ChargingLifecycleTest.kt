@@ -36,7 +36,7 @@ import kotlin.test.assertTrue
  * | 충전 시작 | `Updated(ChargingStateChanged, Charging)` |
  * | 충전 중 | `Updated(MeterValuePeriodic)` + measurand `SoC` (**S04.FR.04**) |
  * | `MaxSoc` 도달 | `Updated(EnergyLimitReached, SuspendedEVSE)` — **트랜잭션은 유지된다** |
- * | 배터리 제거 | `Ended(EnergyLimitReached, Idle, EVDisconnected)` |
+ * | 배터리 제거 | `Ended(EVCommunicationLost, Idle, EVDisconnected)` |
  *
  * ### 실제 시간을 기다리지 않는다
  *
@@ -153,9 +153,9 @@ class ChargingLifecycleTest {
             )
             val ended = transaction.events.last()
 
-            // ★ v3.1 정정값 그대로다. 셋 다 enum 으로는 유효해서 스키마가 잡지 못한다.
+            // ★ 정오표가 고친 값이다. 셋 다 enum 으로는 유효해서 스키마가 잡지 못한다.
             assertEquals(BatterySwapWire.TX_ENDED, ended.eventType)
-            assertEquals(BatterySwapWire.TRIGGER_REASON_ENERGY_LIMIT_REACHED, ended.triggerReason, "왜 끝났나")
+            assertEquals(BatterySwapWire.TRIGGER_REASON_EV_COMMUNICATION_LOST, ended.triggerReason, "왜 끝났나")
             assertEquals(BatterySwapWire.STOPPED_REASON_EV_DISCONNECTED, ended.stoppedReason, "무엇이 끊겼나")
             assertEquals(BatterySwapWire.CHARGING_STATE_IDLE, ended.chargingState, "끝난 뒤의 상태")
             assertTrue(transaction.isEnded)

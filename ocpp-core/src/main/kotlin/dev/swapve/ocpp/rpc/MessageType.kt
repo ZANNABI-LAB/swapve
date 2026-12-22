@@ -29,7 +29,7 @@ enum class MessageType(val number: Int) {
          * `null` for a number outside the table. The caller must then **ignore the whole
          * message**.
          *
-         * Part 4 §4.1.3 with errata 2026-06 §4.1 — the original text said "ignore the message
+         * Part 4 §4.1.3 with errata 2026-11 §4.1 — the original text said "ignore the message
          * payload"; the errata corrected the intent to the entire message. So it is not
          * answered with a `MessageTypeNotSupported` CALLERROR, a code the same errata
          * deprecated in §4.3.

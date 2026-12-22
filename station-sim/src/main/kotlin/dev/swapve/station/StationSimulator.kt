@@ -521,17 +521,17 @@ class StationSimulator(
     /**
      * 배터리 반출 (Part 6 `EVDisconnectedBatterySwapping`).
      *
-     * 1. `TransactionEventRequest(Ended)` → 2. 응답
-     * 3. 슬롯 상태 변경 알림(`Available`) → 4. 응답
+     * 1. 슬롯 상태 변경 알림(`Available`) → 2. 응답
+     * 3. `TransactionEventRequest(Ended)` → 4. 응답
      * **(반출된 배터리마다 반복)**
      * 5. `BatterySwapRequest(BatteryOut)` → 6. `BatterySwapResponse`
      *
-     * ### 투입과 순서가 뒤집혀 있다 — 그게 스펙이다
+     * ### 슬롯 알림이 트랜잭션 종료보다 먼저다 — 정오표가 뒤집은 순서다
      *
-     * 투입은 *슬롯 알림 → 트랜잭션 시작* 이고 (`TC_S_103_CSMS` step 3→5), 반출은
-     * *트랜잭션 종료 → 슬롯 알림* 이다 (step 13→15). 대칭처럼 보이려고 맞추면 스펙과
-     * 달라진다. 배터리가 있어야 충전이 시작되고, 충전이 끝나야 배터리가 빠진다 — 물리적
-     * 인과와도 맞는다.
+     * 원문의 `TC_S_103_CSMS` 는 *트랜잭션 종료 → 슬롯 알림* 이었다. 정오표(2026-11 §6.3.23)가
+     * 이를 *슬롯 알림(step 9) → 트랜잭션 종료(step 11)* 로 고쳐 투입(step 3→5)과 같은 순서가
+     * 됐다. 재사용 상태 `EVDisconnectedBatterySwapping` 의 순서는 정오표가 따로 다루지 않으므로,
+     * 고쳐진 쪽인 `TC_S_103_CSMS` 를 따른다.
      *
      * **requestId 는 입고와 같은 값이다** (S02.FR.02 — 승계된다).
      */
@@ -544,9 +544,9 @@ class StationSimulator(
 
         removed.forEach { (slotId, _) ->
             val slot = slotOf(slotId)
-            endChargingTransaction(slot)
             slot.battery = null
             reportSlotStatus(slot)
+            endChargingTransaction(slot)
         }
 
         faults.before(SimStep.BATTERY_OUT, context(requestId = activeRequestId))
@@ -897,15 +897,15 @@ class StationSimulator(
     /**
      * 충전 트랜잭션을 닫는다 (S04, `TxStopPoint = EVConnected`).
      *
-     * ### ★ 세 값을 각각 싣는다 (M7 에서 스펙 원문과 대조해 정정했다)
+     * ### ★ 세 값을 각각 싣는다
      *
-     * - `triggerReason = EnergyLimitReached` — 왜 끝났나
+     * - `triggerReason = EVCommunicationLost` — 왜 끝났나
      * - `stoppedReason = EVDisconnected` — 무엇이 끊겼나
      * - `chargingState = Idle` — 끝난 뒤의 상태
      *
-     * Part 6 `TC_S_103_CSMS` step 13/17 원문이 셋을 **각각** 요구한다. M6 은 `triggerReason`
-     * 자리에 `EVCommunicationLost` 를 적었는데 그건 스펙 근거 없는 추정이었고, `chargingState`
-     * 는 아예 빠져 있었다. 셋 다 enum 으로는 유효한 값이라 **스키마 검증으로는 잡히지 않는다.**
+     * Part 6 `TC_S_103_CSMS` step 11 이 셋을 **각각** 요구한다. `triggerReason` 은 원문에서
+     * `EnergyLimitReached` 였고 정오표(2026-11 §6.3.23)가 `EVCommunicationLost` 로 고쳤다.
+     * 셋 다 enum 으로는 유효한 값이라 **스키마 검증으로는 잡히지 않는다.**
      */
     private suspend fun endChargingTransaction(slot: SimSlot) {
         val transactionId = requireTransaction(slot)
@@ -915,7 +915,7 @@ class StationSimulator(
             BatterySwapWire.TRANSACTION_EVENT,
             SimPayloads.transactionEvent(
                 eventType = BatterySwapWire.TX_ENDED,
-                triggerReason = BatterySwapWire.TRIGGER_REASON_ENERGY_LIMIT_REACHED,
+                triggerReason = BatterySwapWire.TRIGGER_REASON_EV_COMMUNICATION_LOST,
                 seqNo = nextTxSeqNo(slot),
                 transactionId = transactionId,
                 slotId = slot.config.slotId,

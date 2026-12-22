@@ -83,7 +83,7 @@ val line: String = codec.encode(OcppFrame.Call(messageId, "Heartbeat", payload))
 **It answers with values instead of throwing.** A broken frame is not an exception but a
 `DecodeOutcome.Malformed`, carrying the `RpcErrorCode` that OCPP-J requires (Part 4 §4.2.3).
 `Ignored` exists separately because from 2.1 onward you **do not answer an unknown message type
-with a CALLERROR** (errata 2026-06 §4.1/§4.3) — so that adding types later does not break this.
+with a CALLERROR** (errata 2026-11 §4.1/§4.3) — so that adding types later does not break this.
 
 ### L2 — schema validation is a pure function too
 

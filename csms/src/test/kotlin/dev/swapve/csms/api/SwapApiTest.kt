@@ -225,12 +225,12 @@ class SwapApiTest {
             val swap = json(rest.getForEntity(selfOf(created), String::class.java))
             assertEquals("COMPLETED", swap.path("status").asString())
 
-            // 입고 — TC_S_103_CSMS step 11 의 값 그대로.
+            // 입고 — TC_S_103_CSMS step 7 의 값 그대로.
             assertEquals(
                 mapOf("1234" to (23.0 to 85.0), "5678" to (45.0 to 87.0)),
                 batteriesOf(swap.path("batteriesIn")),
             )
-            // 출고 — step 21 의 값 그대로. **양쪽 다 남는다.**
+            // 출고 — step 13 의 값 그대로. **양쪽 다 남는다.**
             assertEquals(
                 mapOf("4321" to (80.0 to 95.0), "8765" to (85.0 to 78.0)),
                 batteriesOf(swap.path("batteriesOut")),
