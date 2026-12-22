@@ -292,7 +292,7 @@ class StationRoundTripTest {
             assertEquals(REPORT_REQUEST_ID, station.reportFullInventory(), "청한 쪽의 상관 번호를 그대로 되돌린다")
 
             val pages = csms.received(BatterySwapWire.NOTIFY_REPORT).map(::callPayloadOf)
-            assertEquals(EXPECTED_REPORT_PAGES, pages.size, "설정 7 개 + 배터리가 든 슬롯 하나의 SoC·SoH 2 개")
+            assertEquals(EXPECTED_REPORT_PAGES, pages.size, "설정 9 개 + 배터리가 든 슬롯 하나의 SoC·SoH 2 개")
             pages.forEachIndexed { index, page ->
                 assertEquals(REPORT_REQUEST_ID, page.path("requestId").asInt())
                 assertEquals(index, page.path("seqNo").asInt(), "seqNo 는 0 부터 1 씩 오른다")
@@ -398,8 +398,8 @@ class StationRoundTripTest {
         /** `TargetSoC`(80) 미만이라 거부되는 값. */
         const val TOO_LOW_MAX_SOC = "70"
 
-        /** 설정 7 개(Available·TargetSoC·MaxSoc·IdToken·Timeout(In)·Timeout(Out)·SwapOrder) + 카트리지 2 개를 3 씩. */
-        const val EXPECTED_REPORT_PAGES = 3
+        /** 설정 9 개(Available·TargetSoC·MaxSoc·IdToken·Timeout(In)·Timeout(Out)·SwapOrder·TxStartPoint·TxStopPoint) + 카트리지 2 개를 3 씩. */
+        const val EXPECTED_REPORT_PAGES = 4
 
         /** `ReportBaseEnumType` — 이 스테이션이 만들 수 없는 목록이다. */
         const val CONFIGURATION_INVENTORY = "ConfigurationInventory"

@@ -32,6 +32,14 @@ To terminate TLS in the CSMS itself, fill in `server.ssl.enabled=true` and the
 `server.ssl.key-store` family. In production it is equally valid to terminate TLS at a reverse
 proxy and forward plain `ws` inside the trust boundary.
 
+For new certificates, use a P-384 key (`keytool -genkeypair -keyalg EC -groupname secp384r1 …`). In
+December 2026 the Open Charge Alliance advised phasing out P-256 and comparable curves
+([OCA-SecAdv-2026-001](https://openchargealliance.org/oca-security-advisory-phase-out-of-p-256-in-ocpp-implementations/));
+the advisory does not change the OCPP specifications or certification. The certificate alone is not
+enough: a TLS 1.3 client can still negotiate a P-256 key exchange. Starting the CSMS with
+`-Djdk.tls.namedGroups=secp384r1` refuses that, and also refuses every station that cannot do P-384,
+so check your stations first. Behind a reverse proxy, both settings belong to the proxy.
+
 ## REST API authentication
 
 `/api/*` is Basic-authenticated by default. If `csms.api.security.users` is empty the server still

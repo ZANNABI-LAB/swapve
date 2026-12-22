@@ -229,7 +229,7 @@ class SimDeviceModelTest {
     }
 
     @Test
-    fun `설정된 변수는 정확히 이 일곱 개다`() {
+    fun `설정된 변수는 정확히 이 아홉 개다`() {
         // 목록이 늘어나면 이 시험이 먼저 그 사실을 알린다 (표).
         val model = model()
         assertEquals(SETTINGS.size, model.fullInventory().count { it.ref.evseId == null })
@@ -255,6 +255,27 @@ class SimDeviceModelTest {
         )
         // 거부됐으니 값도 그대로다 — 거부해 놓고 바꾸면 그게 조용한 훼손이다.
         assertEquals(SwapOrder.IN_OUT.wireValue, model.valueOf(DeviceModelVariables.swapOrder()))
+    }
+
+    @Test
+    fun `트랜잭션 시작과 종료 지점은 EVConnected 로 읽히고 설정할 수 없다`() {
+        val model = model()
+
+        // 이름과 값은 리터럴이다 — 상수를 기댓값으로 쓰면 철자가 틀려도 통과한다.
+        listOf("TxStartPoint", "TxStopPoint").forEach { name ->
+            val ref = VariableRef("TxCtrlr", name)
+            assertEquals("EVConnected", model.valueOf(ref), name)
+
+            val write = model.write(ref, "Authorized")
+            assertEquals(VariableStatus.REJECTED, write.status, name)
+            assertEquals(SimDeviceModel.REASON_READ_ONLY, write.reasonCode, name)
+            assertEquals("EVConnected", model.valueOf(ref), "거부해 놓고 값을 바꿨다: $name")
+        }
+
+        // 컴포넌트는 알지만 이 변수는 없다.
+        val unknown = VariableRef("TxCtrlr", "EVConnectionTimeOut")
+        assertEquals(VariableStatus.UNKNOWN_VARIABLE, model.read(unknown).status)
+        assertEquals(VariableStatus.UNKNOWN_VARIABLE, model.write(unknown, "30").status)
     }
 
     // ------------------------------------------------------------------ 전체 재고 (B03)
@@ -308,6 +329,8 @@ class SimDeviceModelTest {
         DeviceModelVariables.timeoutIn(),
         DeviceModelVariables.timeoutOut(),
         DeviceModelVariables.swapOrder(),
+        SimDeviceModel.TX_START_POINT,
+        SimDeviceModel.TX_STOP_POINT,
     )
 
     private fun model() = SimDeviceModel.of(config()) { evseId ->

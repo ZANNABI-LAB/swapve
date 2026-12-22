@@ -11,6 +11,12 @@ repository.
 
 ## [Unreleased]
 
+### Added
+
+- The simulator's `GetBaseReport(FullInventory)` lists `TxCtrlr.TxStartPoint` and `TxStopPoint`,
+  both read-only `EVConnected`, as the post-scenario check of Part 6 `TC_S_104_CS` asks. Not part of
+  the published libraries.
+
 ## [0.5.6] — 2026-12-22
 
 ### Added
