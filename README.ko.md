@@ -18,7 +18,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="license"></a>
   <img src="https://img.shields.io/badge/OCPP-2.1%20Edition%202-informational" alt="OCPP 2.1">
   <img src="https://img.shields.io/badge/Kotlin-2.2%2B-7F52FF" alt="Kotlin">
-  <img src="https://img.shields.io/badge/JDK-17-orange" alt="JDK 17">
+  <img src="https://img.shields.io/badge/JDK-17%2B-orange" alt="JDK 17 이상">
 </p>
 
 ---
@@ -102,7 +102,7 @@ when (val result = session.call(OcppCall("RequestBatterySwap", payload))) {
 찾았습니다 ([docs/CONFORMANCE.md](docs/CONFORMANCE.md)).
 
 0.5.1 부터 릴리스마다 시뮬레이터만 담은 `swapve-station-sim-<version>.zip`(약 7MB)이 붙습니다.
-JDK 17 만 있으면 됩니다.
+Java 17 이상만 있으면 됩니다.
 
 ```bash
 unzip swapve-station-sim-<version>.zip && cd swapve-station-sim-<version>
@@ -121,7 +121,7 @@ unzip swapve-station-sim-<version>.zip && cd swapve-station-sim-<version>
 ## 빠른 시작
 
 릴리스마다 참조 CSMS, 시뮬레이터, 조종 콘솔을 빌드해 둔 `swapve-<version>.zip` 이 붙습니다.
-JDK 17 만 있으면 됩니다.
+Java 17 이상만 있으면 됩니다.
 
 ```bash
 unzip swapve-0.5.5.zip && cd swapve-0.5.5
@@ -189,7 +189,8 @@ F1(재고 없음)은 CSMS 가 시작하는 시나리오라, 콘솔이 대기하�
 | L2 적합성 | `./gradlew --no-build-cache conformanceTest` | 공식 케이스 `TC_S_102_CSMS` · `TC_S_103_CSMS` · `TC_S_104_CS` 와 실패 시나리오 F1~F6 |
 | L3 부하·감사 | `./gradlew --no-build-cache auditTest` | 스테이션 20대 동시 접속, 그 뒤 이벤트 로그로 상태를 재구성해 레지스트리와 대조하는 감사 |
 
-CI 는 좁은 부분집합 셋(L4 복구·보존, L5 스테이션 인증, L6 REST·콘솔 인증)도 함께 돌립니다.
+CI 는 좁은 부분집합 셋(L4 복구·보존, L5 스테이션 인증, L6 REST·콘솔 인증)도 함께 돌리고, L1~L3 의
+시험을 Java 25 에서 한 번 더 돌립니다.
 `--no-build-cache` 는 꼭 필요합니다. 없으면 빌드 캐시가 예전 결과를 복원해서, 아무것도 돌리지
 않은 게이트도 초록이 됩니다.
 

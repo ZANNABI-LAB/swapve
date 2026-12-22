@@ -27,7 +27,16 @@ subprojects {
         options.encoding = "UTF-8"
     }
 
+    // 컴파일은 늘 17 이다. `-PtestJava=25` 는 그 17 바이트코드를 다른 JVM 에서 시험할 때만 쓴다.
+    val testJava = providers.gradleProperty("testJava")
     tasks.withType<Test>().configureEach {
+        if (testJava.isPresent) {
+            javaLauncher.set(
+                project.extensions.getByType<JavaToolchainService>().launcherFor {
+                    languageVersion.set(JavaLanguageVersion.of(testJava.get()))
+                },
+            )
+        }
         testLogging {
             events("passed", "skipped", "failed")
         }

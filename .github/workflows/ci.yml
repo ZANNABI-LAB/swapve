@@ -86,3 +86,33 @@ jobs:
           name: test-reports
           path: '**/build/reports/tests/'
           retention-days: 7
+
+  # "17 이상"이라는 말을 확인한다. 게이트가 아니라 L1~L3 의 시험을 최신 LTS 에서 한 번 더 도는 것이고,
+  # 컴파일은 여기서도 17 이다 (build.gradle.kts 의 testJava).
+  java-25:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # 마지막 값이 JAVA_HOME 이 된다.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            25
+            17
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: L1~L3 시험을 Java 25 에서
+        run: ./gradlew --no-build-cache -PtestJava=25 test conformanceTest auditTest
+
+      - name: 시험 리포트 보관
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports-java-25
+          path: '**/build/reports/tests/'
+          retention-days: 7

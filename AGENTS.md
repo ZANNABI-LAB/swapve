@@ -23,7 +23,8 @@ L1 says nothing about L2.
 ```
 
 `--no-build-cache` is required: the build cache restores test results, and a gate that did not run
-the tests is green and has checked nothing. CI also runs L4–L6, which are subsets of `:csms:test`
+the tests is green and has checked nothing. CI also runs L4–L6, which are subsets of `:csms:test`,
+and repeats the L1–L3 tests on Java 25 with `-PtestJava=25`
 ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 
 `interop/monta/run.sh` runs the simulator against a CSMS built on another author's library (JDK 25,

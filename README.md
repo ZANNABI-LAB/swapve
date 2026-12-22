@@ -18,7 +18,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="license"></a>
   <img src="https://img.shields.io/badge/OCPP-2.1%20Edition%202-informational" alt="OCPP 2.1">
   <img src="https://img.shields.io/badge/Kotlin-2.2%2B-7F52FF" alt="Kotlin">
-  <img src="https://img.shields.io/badge/JDK-17-orange" alt="JDK 17">
+  <img src="https://img.shields.io/badge/JDK-17%2B-orange" alt="JDK 17 or newer">
 </p>
 
 ---
@@ -104,7 +104,7 @@ frame it receives against the official schemas — which is how it found a times
 another library ([docs/CONFORMANCE.md](docs/CONFORMANCE.md)).
 
 Every release from 0.5.1 carries `swapve-station-sim-<version>.zip` — the simulator alone, about
-7 MB. JDK 17 is the only requirement.
+7 MB. Java 17 or newer is the only requirement.
 
 ```bash
 unzip swapve-station-sim-<version>.zip && cd swapve-station-sim-<version>
@@ -124,7 +124,7 @@ unzip swapve-station-sim-<version>.zip && cd swapve-station-sim-<version>
 ## Quick start
 
 Every release carries `swapve-<version>.zip` with the reference CSMS, the simulator and a control
-console, already built. JDK 17 is the only requirement.
+console, already built. Java 17 or newer is the only requirement.
 
 ```bash
 unzip swapve-0.5.5.zip && cd swapve-0.5.5
@@ -193,8 +193,8 @@ conformance broke" cannot hide in one green check.
 | L3 load + audit | `./gradlew --no-build-cache auditTest` | 20 stations at once, then an audit that rebuilds state from the event log and compares it with the live registries |
 
 CI also runs three narrower subsets (L4 recovery and retention, L5 station authentication, L6 REST
-and console authentication). `--no-build-cache` matters: without it the build cache restores old
-results, and a gate that ran nothing is still green.
+and console authentication), and repeats the L1–L3 tests on Java 25. `--no-build-cache` matters:
+without it the build cache restores old results, and a gate that ran nothing is still green.
 
 **Against other people's code:**
 
