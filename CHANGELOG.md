@@ -11,6 +11,8 @@ repository.
 
 ## [Unreleased]
 
+## [0.5.6] — 2026-12-22
+
 ### Added
 
 - `BatterySwapWire.TRIGGER_REASON_EV_COMMUNICATION_LOST` — the `triggerReason` for the
@@ -363,7 +365,8 @@ resolution from Central by a consumer project — deliberately kept as a record 
 <sub>`0.0.1` and `0.1.0` link to the commit that set the version rather than to a tag: both were
 uploaded to Central without a git tag ever being created. Tagging starts at `v0.2.0`.</sub>
 
-[Unreleased]: https://github.com/ZANNABI-LAB/swapve/compare/v0.5.5...HEAD
+[Unreleased]: https://github.com/ZANNABI-LAB/swapve/compare/v0.5.6...HEAD
+[0.5.6]: https://github.com/ZANNABI-LAB/swapve/compare/v0.5.5...v0.5.6
 [0.5.5]: https://github.com/ZANNABI-LAB/swapve/compare/v0.5.4...v0.5.5
 [0.5.4]: https://github.com/ZANNABI-LAB/swapve/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/ZANNABI-LAB/swapve/compare/v0.5.2...v0.5.3

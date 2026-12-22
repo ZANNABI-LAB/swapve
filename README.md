@@ -37,8 +37,8 @@ Each piece stands alone; you are not expected to take all of them.
 
 ```kotlin
 dependencies {
-    implementation("io.github.zannabi-lab:ocpp-core:0.5.5")   // codec · schema validation · session
-    implementation("io.github.zannabi-lab:swap-domain:0.5.5") // the swap state machine, zero dependencies
+    implementation("io.github.zannabi-lab:ocpp-core:0.5.6")   // codec · schema validation · session
+    implementation("io.github.zannabi-lab:swap-domain:0.5.6") // the swap state machine, zero dependencies
 }
 ```
 
@@ -127,7 +127,7 @@ Every release carries `swapve-<version>.zip` with the reference CSMS, the simula
 console, already built. Java 17 or newer is the only requirement.
 
 ```bash
-unzip swapve-0.5.5.zip && cd swapve-0.5.5
+unzip swapve-0.5.6.zip && cd swapve-0.5.6
 java -jar csms/csms.jar --csms.security.profile=NONE --csms.api.security.enabled=false   # terminal A
 ./station-sim/bin/station-sim --station-id CS001       # terminal B — one swap, then exits
 ./sim-console/bin/sim-console                          # optional — drive it from a browser
