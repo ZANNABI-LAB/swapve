@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-23",
+  "interest": {
+    "stars": 2,
+    "forks": 1,
+    "watchers": 0
+  },
+  "reach": {
+    "views14d": 106,
+    "viewUniques14d": 10,
+    "clones14d": 1180,
+    "cloneUniques14d": 313,
+    "aiReferralViews14d": 0
+  },
+  "adoption": {
+    "releaseAssetDownloads": 164,
+    "byRelease": {
+      "v0.5.6": 37,
+      "v0.5.5": 64,
+      "v0.5.4": 27,
+      "v0.5.3": 20,
+      "v0.5.2": 7,
+      "v0.5.1": 5,
+      "v0.5.0": 1,
+      "v0.4.1": 1,
+      "v0.4.0": 1,
+      "v0.3.0": 1
+    }
+  },
+  "engagement": {
+    "externalIssues": 5,
+    "externalPrs": 49,
+    "externalOpened7d": 5
+  },
+  "health": {
+    "daysSinceLastCommit": 1,
+    "daysSinceLastRelease": 1,
+    "latestRelease": "v0.5.6",
+    "ciSuccessRate30": 1,
+    "openIssues": 2,
+    "openPrs": 0,
+    "openDependabotPrs": 0
+  }
+}
