@@ -7,16 +7,16 @@
 | Stars | 2 (+0) |
 | Forks | 1 (+0) |
 | Watchers | 0 (+0) |
-| Views (14d) | 32 (-69) |
+| Views (14d) | 28 (-73) |
 | Unique visitors (14d) | 11 (+2) |
-| Clones (14d) | 311 (-783) |
+| Clones (14d) | 278 (-816) |
 | AI referral views (14d) | 0 (+0) |
-| Release zip downloads | 183 (+28) |
+| Release zip downloads | 189 (+34) |
 | External issues | 5 (+0) |
 | External PRs | 49 (+0) |
-| External opened (7d) | 3 (-2) |
-| Days since last commit | 6 (+6) |
-| Days since last release | 6 (+6) |
+| External opened (7d) | 0 (-5) |
+| Days since last commit | 7 (+7) |
+| Days since last release | 7 (+7) |
 | CI success rate (last 30) | 1 (+0) |
 | Open Dependabot PRs | 0 (+0) |
 

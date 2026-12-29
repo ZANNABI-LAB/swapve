@@ -6,19 +6,19 @@
     "watchers": 0
   },
   "reach": {
-    "views14d": 32,
+    "views14d": 28,
     "viewUniques14d": 11,
-    "clones14d": 311,
-    "cloneUniques14d": 135,
+    "clones14d": 278,
+    "cloneUniques14d": 122,
     "aiReferralViews14d": 0
   },
   "adoption": {
-    "releaseAssetDownloads": 183,
+    "releaseAssetDownloads": 189,
     "byRelease": {
-      "v0.5.6": 50,
-      "v0.5.5": 66,
-      "v0.5.4": 30,
-      "v0.5.3": 21,
+      "v0.5.6": 53,
+      "v0.5.5": 67,
+      "v0.5.4": 31,
+      "v0.5.3": 22,
       "v0.5.2": 7,
       "v0.5.1": 5,
       "v0.5.0": 1,
@@ -30,11 +30,11 @@
   "engagement": {
     "externalIssues": 5,
     "externalPrs": 49,
-    "externalOpened7d": 3
+    "externalOpened7d": 0
   },
   "health": {
-    "daysSinceLastCommit": 6,
-    "daysSinceLastRelease": 6,
+    "daysSinceLastCommit": 7,
+    "daysSinceLastRelease": 7,
     "latestRelease": "v0.5.6",
     "ciSuccessRate30": 1,
     "openIssues": 2,
