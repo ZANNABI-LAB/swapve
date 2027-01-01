@@ -207,7 +207,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern server.json
 
-      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
       # 바뀔 수 있는 latest 대신 버전을 고정하고, 레지스트리 릴리스 워크플로의 Sigstore 서명을 확인한 뒤 푼다.
       - name: mcp-publisher 받고 서명 확인
