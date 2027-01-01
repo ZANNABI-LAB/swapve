@@ -27,7 +27,7 @@ node-gradle = "7.1.0"
 # vite 7 이 요구하는 하한이 22.12 다(`^20.19.0 || >=22.12.0`) — 그 아래로 내리면 빌드가 선다.
 nodejs = "22.24.0"
 # AI 도구가 부르는 MCP 서버(`mcp-server`)만 쓴다. 공식 Kotlin SDK 다. 배포 라이브러리에는 들어가지 않는다.
-mcp-kotlin = "0.16.0"
+mcp-kotlin = "0.17.0"
 
 [libraries]
 jackson-databind = { module = "tools.jackson.core:jackson-databind", version.ref = "jackson" }
