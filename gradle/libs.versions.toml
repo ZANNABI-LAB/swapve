@@ -12,7 +12,7 @@ slf4j = "2.0.20"
 # 전이된다. 1.11.x 는 stdlib 2.2.20 을 요구한다 — build.gradle.kts 의 coreLibrariesVersion 과 맞춘다.
 coroutines = "1.11.0"
 # csms 전용. ocpp-core / swap-domain 은 Spring 을 모른다 (빌드 검사로 강제한다)
-spring-boot = "4.2.0"
+spring-boot = "4.2.1"
 spring-dependency-management = "1.1.7"
 # Maven Central Portal 배포. Sonatype 공식 Gradle 플러그인이 아직 없어 커뮤니티 표준을 쓴다.
 # ⚠️ 0.35.0 부터 KGP 2.2.0 이상을 요구한다 — Kotlin 을 내리면 이 버전도 같이 내려야 한다.
